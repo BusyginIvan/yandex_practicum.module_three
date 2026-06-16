@@ -15,6 +15,7 @@
 - `notifications` — логирование уведомлений об операциях
 - `keycloak` — авторизация и аутентификация
 - `postgres` — общая база данных
+- `kafka` — брокер сообщений
 
 ## Технологии
 
@@ -40,9 +41,10 @@
 
 - один namespace: `banking-platform`
 - один umbrella chart: `helm/`
-- три дочерних chart'а:
+- четыре дочерних chart'а:
   - `postgres`
   - `keycloak`
+  - `kafka`
   - `apps` для `bank-ui`, `gateway`, `accounts`, `cash`, `transfers`, `notifications`
 - `postgres` разворачивается как `StatefulSet`
 - `bank-ui` и `keycloak` доступны снаружи через `NodePort`
