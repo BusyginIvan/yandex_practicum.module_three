@@ -36,8 +36,8 @@ class ProfileUpdateNotificationsCronTest extends AbstractBusinessLayerTest {
             PageRequest.of(0, 10)
         )).thenReturn(List.of(firstOperation, secondOperation));
 
-        when(notificationsClient.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(false);
-        when(notificationsClient.sendProfileUpdateNotification("operation-2", "bob")).thenReturn(false);
+        when(notificationsKafkaProducer.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(false);
+        when(notificationsKafkaProducer.sendProfileUpdateNotification("operation-2", "bob")).thenReturn(false);
 
         profileUpdateNotificationsCron.sendNotifications();
 
@@ -45,8 +45,8 @@ class ProfileUpdateNotificationsCronTest extends AbstractBusinessLayerTest {
             ProfileOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient).sendProfileUpdateNotification("operation-1", "alice");
-        verify(notificationsClient).sendProfileUpdateNotification("operation-2", "bob");
+        verify(notificationsKafkaProducer).sendProfileUpdateNotification("operation-1", "alice");
+        verify(notificationsKafkaProducer).sendProfileUpdateNotification("operation-2", "bob");
     }
 
     @Test
@@ -62,6 +62,6 @@ class ProfileUpdateNotificationsCronTest extends AbstractBusinessLayerTest {
             ProfileOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient, never()).sendProfileUpdateNotification(anyString(), anyString());
+        verify(notificationsKafkaProducer, never()).sendProfileUpdateNotification(anyString(), anyString());
     }
 }

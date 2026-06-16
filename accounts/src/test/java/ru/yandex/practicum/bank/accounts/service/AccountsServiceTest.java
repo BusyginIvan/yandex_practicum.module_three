@@ -103,7 +103,7 @@ class AccountsServiceTest extends AbstractBusinessLayerTest {
             "alice",
             ProfileOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(true);
+        when(notificationsKafkaProducer.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(true);
 
         accountsService.sendProfileUpdateNotification(operation);
 
@@ -118,7 +118,7 @@ class AccountsServiceTest extends AbstractBusinessLayerTest {
             "alice",
             ProfileOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(false);
+        when(notificationsKafkaProducer.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(false);
 
         accountsService.sendProfileUpdateNotification(operation);
 
@@ -134,7 +134,7 @@ class AccountsServiceTest extends AbstractBusinessLayerTest {
             ProfileOperationStage.NOTIFICATION_PENDING
         );
 
-        when(notificationsClient.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(true);
+        when(notificationsKafkaProducer.sendProfileUpdateNotification("operation-1", "alice")).thenReturn(true);
         doThrow(new RuntimeException("db failure")).when(profileOperationRepository).save(operation);
 
         assertThatCode(() -> accountsService.sendProfileUpdateNotification(operation))

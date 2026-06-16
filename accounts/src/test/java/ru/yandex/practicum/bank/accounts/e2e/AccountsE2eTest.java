@@ -11,14 +11,13 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.yandex.practicum.bank.accounts.config.AccountsE2eTestConfig;
-import ru.yandex.practicum.bank.accounts.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.accounts.integration.kafka.NotificationsKafkaProducer;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.reset;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,7 +34,7 @@ class AccountsE2eTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private NamedParameterJdbcTemplate jdbc;
 
-    @MockitoBean private NotificationsClient notificationsClient;
+    @MockitoBean private NotificationsKafkaProducer notificationsKafkaProducer;
 
     @BeforeEach
     void beforeEach() {
@@ -45,7 +44,6 @@ class AccountsE2eTest {
                 balance_operations,
                 accounts
             """);
-        reset(notificationsClient);
     }
 
     @Test

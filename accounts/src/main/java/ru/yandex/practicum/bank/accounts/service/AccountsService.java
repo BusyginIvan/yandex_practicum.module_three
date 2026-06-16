@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import ru.yandex.practicum.bank.accounts.domain.Account;
 import ru.yandex.practicum.bank.accounts.domain.AccountListItem;
 import ru.yandex.practicum.bank.accounts.domain.ProfileOperationStage;
-import ru.yandex.practicum.bank.accounts.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.accounts.integration.kafka.NotificationsKafkaProducer;
 import ru.yandex.practicum.bank.accounts.persistence.entity.AccountEntity;
 import ru.yandex.practicum.bank.accounts.persistence.entity.ProfileOperationEntity;
 import ru.yandex.practicum.bank.accounts.persistence.repository.AccountRepository;
@@ -23,18 +23,18 @@ public class AccountsService {
 
     private final AccountRepository accountRepository;
     private final ProfileOperationRepository profileOperationRepository;
-    private final NotificationsClient notificationsClient;
+    private final NotificationsKafkaProducer notificationsKafkaProducer;
     private final CurrentAccountService currentAccountService;
 
     public AccountsService(
         AccountRepository accountRepository,
         ProfileOperationRepository profileOperationRepository,
-        NotificationsClient notificationsClient,
+        NotificationsKafkaProducer notificationsKafkaProducer,
         CurrentAccountService currentAccountService
     ) {
         this.accountRepository = accountRepository;
         this.profileOperationRepository = profileOperationRepository;
-        this.notificationsClient = notificationsClient;
+        this.notificationsKafkaProducer = notificationsKafkaProducer;
         this.currentAccountService = currentAccountService;
     }
 
@@ -65,7 +65,7 @@ public class AccountsService {
             );
         }
 
-        if (notificationsClient.sendProfileUpdateNotification(
+        if (notificationsKafkaProducer.sendProfileUpdateNotification(
             operation.getOperationId(),
             operation.getLogin()
         )) {
