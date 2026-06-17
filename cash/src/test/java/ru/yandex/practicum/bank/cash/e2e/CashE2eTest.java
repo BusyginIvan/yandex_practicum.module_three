@@ -19,7 +19,7 @@ import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.integration.accounts.AccountsClient;
-import ru.yandex.practicum.bank.cash.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.cash.integration.kafka.NotificationsKafkaProducer;
 
 import java.util.List;
 import java.util.Map;
@@ -46,14 +46,14 @@ class CashE2eTest {
     @Autowired private NamedParameterJdbcTemplate jdbc;
 
     @MockitoBean private AccountsClient accountsClient;
-    @MockitoBean private NotificationsClient notificationsClient;
+    @MockitoBean private NotificationsKafkaProducer notificationsKafkaProducer;
 
     @BeforeEach
     void beforeEach() {
         jdbc.getJdbcTemplate().execute("TRUNCATE TABLE cash_operations");
         reset(
             accountsClient,
-            notificationsClient
+            notificationsKafkaProducer
         );
     }
 
@@ -83,7 +83,7 @@ class CashE2eTest {
             requestSpec.amount(),
             requestSpec.type()
         );
-        verify(notificationsClient, never()).sendCashNotification(any(), any(), any(Integer.class), any());
+        verify(notificationsKafkaProducer, never()).sendCashNotification(any(), any(), any(Integer.class), any());
 
         assertThat(persistedOperation)
             .containsEntry("login", LOGIN)

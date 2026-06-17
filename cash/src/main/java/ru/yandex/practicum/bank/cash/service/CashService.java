@@ -7,7 +7,7 @@ import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.integration.accounts.AccountsClient;
-import ru.yandex.practicum.bank.cash.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.cash.integration.kafka.NotificationsKafkaProducer;
 import ru.yandex.practicum.bank.cash.persistence.entity.CashOperationEntity;
 import ru.yandex.practicum.bank.cash.persistence.repository.CashOperationRepository;
 
@@ -18,18 +18,18 @@ public class CashService {
     private static final Logger log = LoggerFactory.getLogger(CashService.class);
 
     private final AccountsClient accountsClient;
-    private final NotificationsClient notificationsClient;
+    private final NotificationsKafkaProducer notificationsKafkaProducer;
     private final CashOperationRepository cashOperationRepository;
     private final CurrentAccountService currentAccountService;
 
     public CashService(
         AccountsClient accountsClient,
-        NotificationsClient notificationsClient,
+        NotificationsKafkaProducer notificationsKafkaProducer,
         CashOperationRepository cashOperationRepository,
         CurrentAccountService currentAccountService
     ) {
         this.accountsClient = accountsClient;
-        this.notificationsClient = notificationsClient;
+        this.notificationsKafkaProducer = notificationsKafkaProducer;
         this.cashOperationRepository = cashOperationRepository;
         this.currentAccountService = currentAccountService;
     }
@@ -85,7 +85,7 @@ public class CashService {
                     .formatted(operation.getStage(), operation.getOperationId())
             );
 
-        if (!notificationsClient.sendCashNotification(
+        if (!notificationsKafkaProducer.sendCashNotification(
             operation.getOperationId(),
             operation.getLogin(),
             operation.getAmount(),

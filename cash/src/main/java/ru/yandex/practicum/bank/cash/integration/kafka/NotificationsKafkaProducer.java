@@ -1,0 +1,41 @@
+package ru.yandex.practicum.bank.cash.integration.kafka;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Component;
+import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
+import ru.yandex.practicum.bank.cash.integration.kafka.model.CashNotificationKafkaEvent;
+
+@Component
+public class NotificationsKafkaProducer {
+    private static final Logger log = LoggerFactory.getLogger(NotificationsKafkaProducer.class);
+
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final String cashNotificationsTopic;
+
+    public NotificationsKafkaProducer(
+        KafkaTemplate<String, Object> kafkaTemplate,
+        @Value("${kafka.topics.notifications.cash}") String cashNotificationsTopic
+    ) {
+        this.kafkaTemplate = kafkaTemplate;
+        this.cashNotificationsTopic = cashNotificationsTopic;
+    }
+
+    public boolean sendCashNotification(
+        String operationId,
+        String login,
+        int amount,
+        BalanceOperationType type
+    ) {
+        try {
+            CashNotificationKafkaEvent event = new CashNotificationKafkaEvent(operationId, login, type, amount);
+            kafkaTemplate.send(cashNotificationsTopic, operationId, event).get();
+            return true;
+        } catch (Exception ex) {
+            log.error("Failed to publish cash notification event, operationId={}", operationId, ex);
+            return false;
+        }
+    }
+}

@@ -15,7 +15,7 @@ import org.springframework.web.client.RestClient;
     DataSourceAutoConfiguration.class,
     HibernateJpaAutoConfiguration.class
 })
-@ComponentScan(basePackages = "ru.yandex.practicum.bank.cash.integration")
+@ComponentScan(basePackages = "ru.yandex.practicum.bank.cash.integration.accounts")
 public class ClientContractTestConfig {
     private final RestClient.Builder restClientBuilder;
 
@@ -25,11 +25,6 @@ public class ClientContractTestConfig {
 
     @Bean
     RestClient accountsRestClient(@Value("${integration.accounts.base-url}") String baseUrl) {
-        return oauth2RestClient(baseUrl);
-    }
-
-    @Bean
-    RestClient notificationsRestClient(@Value("${integration.notifications.base-url}") String baseUrl) {
         return oauth2RestClient(baseUrl);
     }
 

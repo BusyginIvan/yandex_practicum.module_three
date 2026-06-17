@@ -130,7 +130,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
             100,
             CashOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(true);
 
         boolean sent = cashService.sendNotification(operation);
@@ -149,7 +149,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
             100,
             CashOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(false);
 
         boolean sent = cashService.sendNotification(operation);
@@ -168,7 +168,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
             100,
             CashOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(true);
         doThrow(new RuntimeException("db failure")).when(cashOperationRepository).save(operation);
 

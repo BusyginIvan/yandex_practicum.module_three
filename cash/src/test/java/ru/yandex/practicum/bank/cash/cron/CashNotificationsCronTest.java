@@ -39,9 +39,9 @@ class CashNotificationsCronTest extends AbstractBusinessLayerTest {
             CashOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         )).thenReturn(List.of(firstOperation, secondOperation));
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(true);
-        when(notificationsClient.sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW))
+        when(notificationsKafkaProducer.sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW))
             .thenReturn(false);
 
         cashNotificationsCron.sendNotifications();
@@ -50,8 +50,8 @@ class CashNotificationsCronTest extends AbstractBusinessLayerTest {
             CashOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient).sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT);
-        verify(notificationsClient).sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW);
+        verify(notificationsKafkaProducer).sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT);
+        verify(notificationsKafkaProducer).sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW);
         verify(cashOperationRepository).save(firstOperation);
         verify(cashOperationRepository, never()).save(secondOperation);
     }
@@ -69,7 +69,7 @@ class CashNotificationsCronTest extends AbstractBusinessLayerTest {
             CashOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient, never()).sendCashNotification(
+        verify(notificationsKafkaProducer, never()).sendCashNotification(
             org.mockito.ArgumentMatchers.anyString(),
             org.mockito.ArgumentMatchers.anyString(),
             org.mockito.ArgumentMatchers.anyInt(),

@@ -12,13 +12,11 @@ import ru.yandex.practicum.bank.cash.config.ClientContractTestConfig;
 )
 @AutoConfigureStubRunner(
     ids = {
-        "ru.yandex.practicum:accounts:+:stubs:8181",
-        "ru.yandex.practicum:notifications:+:stubs:8180"
+        "ru.yandex.practicum:accounts:+:stubs:8181"
     },
     stubsMode = StubRunnerProperties.StubsMode.LOCAL
 )
 @TestPropertySource(properties = {
-    "integration.accounts.base-url=http://localhost:8181/accounts",
-    "integration.notifications.base-url=http://localhost:8180/notifications"
+    "integration.accounts.base-url=http://localhost:8181/accounts"
 })
 public abstract class AbstractClientContractTest { }
