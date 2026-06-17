@@ -19,7 +19,7 @@ import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationStage;
 import ru.yandex.practicum.bank.transfers.integration.accounts.AccountsClient;
-import ru.yandex.practicum.bank.transfers.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.transfers.integration.kafka.NotificationsKafkaProducer;
 
 import java.util.List;
 import java.util.Map;
@@ -46,14 +46,14 @@ class TransfersE2eTest {
     @Autowired private NamedParameterJdbcTemplate jdbc;
 
     @MockitoBean private AccountsClient accountsClient;
-    @MockitoBean private NotificationsClient notificationsClient;
+    @MockitoBean private NotificationsKafkaProducer notificationsKafkaProducer;
 
     @BeforeEach
     void beforeEach() {
         jdbc.getJdbcTemplate().execute("TRUNCATE TABLE transfer_operations");
         reset(
             accountsClient,
-            notificationsClient
+            notificationsKafkaProducer
         );
     }
 
@@ -100,7 +100,7 @@ class TransfersE2eTest {
             );
         }
 
-        verify(notificationsClient, never()).sendTransferNotification(any(), any(), any(), any(Integer.class));
+        verify(notificationsKafkaProducer, never()).sendTransferNotification(any(), any(), any(), any(Integer.class));
 
         assertThat(persistedOperation)
             .containsEntry("sender_login", LOGIN)

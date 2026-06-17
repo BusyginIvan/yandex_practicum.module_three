@@ -44,8 +44,8 @@ class TransferNotificationsCronTest extends AbstractBusinessLayerTest {
             TransferOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         )).thenReturn(List.of(firstOperation, secondOperation));
-        when(notificationsClient.sendTransferNotification("operation-1", "alice", "bob", 250)).thenReturn(true);
-        when(notificationsClient.sendTransferNotification("operation-2", "carol", "dave", 120)).thenReturn(false);
+        when(notificationsKafkaProducer.sendTransferNotification("operation-1", "alice", "bob", 250)).thenReturn(true);
+        when(notificationsKafkaProducer.sendTransferNotification("operation-2", "carol", "dave", 120)).thenReturn(false);
 
         transferNotificationsCron.sendNotifications();
 
@@ -53,8 +53,8 @@ class TransferNotificationsCronTest extends AbstractBusinessLayerTest {
             TransferOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient).sendTransferNotification("operation-1", "alice", "bob", 250);
-        verify(notificationsClient).sendTransferNotification("operation-2", "carol", "dave", 120);
+        verify(notificationsKafkaProducer).sendTransferNotification("operation-1", "alice", "bob", 250);
+        verify(notificationsKafkaProducer).sendTransferNotification("operation-2", "carol", "dave", 120);
         verify(transferOperationRepository).save(firstOperation);
         verify(transferOperationRepository, never()).save(secondOperation);
     }
@@ -72,6 +72,6 @@ class TransferNotificationsCronTest extends AbstractBusinessLayerTest {
             TransferOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient, never()).sendTransferNotification(anyString(), anyString(), anyString(), anyInt());
+        verify(notificationsKafkaProducer, never()).sendTransferNotification(anyString(), anyString(), anyString(), anyInt());
     }
 }
