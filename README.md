@@ -27,6 +27,7 @@
 - Keycloak
 - Spring MVC / Thymeleaf
 - Spring Data JPA / Hibernate
+- Spring Kafka
 - PostgreSQL
 - Helm
 - Kubernetes
@@ -65,6 +66,22 @@
 - `cash`
 - `transfers`
 - `notifications`
+
+### Уведомления
+
+- `accounts`, `cash` и `transfers` публикуют события в Kafka
+- `notifications` читает события из Kafka через `@KafkaListener`
+- для уведомлений используются три топика:
+  - `notifications.cash`
+  - `notifications.profile`
+  - `notifications.transfer`
+- `notifications` сохраняет `operationId` в таблицу `processed_notifications` и в случае повторной доставки одного и того же события не логирует его снова
+
+### Kafka
+
+- в локальном окружении Kafka разворачивается как single-node broker
+- топики `notifications.cash`, `notifications.profile` и `notifications.transfer` создаются при деплое автоматически
+- если меняется конфигурация Kafka, связанная с хранилищем или внутренними topic'ами broker'а, для локального стенда может потребоваться полное пересоздание namespace и PVC через `task clean`
 
 ## Требования
 
@@ -316,7 +333,7 @@ docker build -t bank-keycloak:latest -f keycloak/Dockerfile .
 Deploy:
 
 ```bash
-helm dependency build helm
+helm dependency update helm
 helm upgrade --install banking-platform helm --namespace banking-platform --create-namespace -f helm/values.yaml -f helm/values.secrets.yaml
 ```
 
