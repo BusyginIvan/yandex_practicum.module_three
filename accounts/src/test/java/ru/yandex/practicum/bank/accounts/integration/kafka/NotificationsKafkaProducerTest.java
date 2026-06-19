@@ -6,7 +6,7 @@ import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
-import ru.yandex.practicum.bank.accounts.integration.kafka.model.ProfileNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.ProfileNotificationKafkaEvent;
 
 import java.util.concurrent.CompletableFuture;
 

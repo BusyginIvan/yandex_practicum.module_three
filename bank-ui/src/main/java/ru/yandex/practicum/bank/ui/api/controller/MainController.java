@@ -10,7 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import ru.yandex.practicum.bank.ui.domain.CashOperationType;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.ui.service.MainService;
 
 import java.time.LocalDate;
@@ -57,7 +57,7 @@ public class MainController {
 
         @RequestParam("action")
         @NotNull(message = "Action must not be null")
-        CashOperationType action
+        BalanceOperationType action
     ) {
         mainService.performCashOperation(model, amount, action);
         return "main";

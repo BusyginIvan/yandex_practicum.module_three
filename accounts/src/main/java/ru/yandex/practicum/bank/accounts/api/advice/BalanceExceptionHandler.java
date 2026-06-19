@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import ru.yandex.practicum.bank.accounts.api.controller.BalanceController;
-import ru.yandex.practicum.bank.accounts.api.model.BalanceOperationErrorCode;
-import ru.yandex.practicum.bank.accounts.api.model.BalanceOperationErrorResponse;
 import ru.yandex.practicum.bank.accounts.exception.OperationIdConflictException;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationErrorResponse;
 
 @RestControllerAdvice(assignableTypes = BalanceController.class)
 public class BalanceExceptionHandler {

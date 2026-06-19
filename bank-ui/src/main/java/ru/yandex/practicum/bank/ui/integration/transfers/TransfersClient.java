@@ -5,10 +5,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferRequest;
 import ru.yandex.practicum.bank.ui.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.ui.integration.transfers.model.TransferOperationErrorCode;
-import ru.yandex.practicum.bank.ui.integration.transfers.model.TransferOperationErrorResponse;
-import ru.yandex.practicum.bank.ui.integration.transfers.model.TransferRequest;
 
 @Component
 public class TransfersClient {

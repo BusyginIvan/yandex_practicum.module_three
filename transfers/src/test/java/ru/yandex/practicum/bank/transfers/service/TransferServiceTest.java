@@ -2,8 +2,8 @@ package ru.yandex.practicum.bank.transfers.service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.transfers.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationResult;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationStage;
 import ru.yandex.practicum.bank.transfers.persistence.entity.TransferOperationEntity;

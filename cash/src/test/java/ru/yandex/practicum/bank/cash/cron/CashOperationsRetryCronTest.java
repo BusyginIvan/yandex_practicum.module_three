@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.persistence.entity.CashOperationEntity;
 import ru.yandex.practicum.bank.cash.support.AbstractBusinessLayerTest;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.time.Instant;
 import java.util.List;

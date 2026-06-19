@@ -6,8 +6,8 @@ import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
-import ru.yandex.practicum.bank.cash.integration.kafka.model.CashNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.CashNotificationKafkaEvent;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.util.concurrent.CompletableFuture;
 

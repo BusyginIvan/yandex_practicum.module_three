@@ -5,8 +5,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
-import ru.yandex.practicum.bank.cash.integration.kafka.model.CashNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.CashNotificationKafkaEvent;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 @Component
 public class NotificationsKafkaProducer {
@@ -30,7 +30,12 @@ public class NotificationsKafkaProducer {
         BalanceOperationType type
     ) {
         try {
-            CashNotificationKafkaEvent event = new CashNotificationKafkaEvent(operationId, login, type, amount);
+            CashNotificationKafkaEvent event = new CashNotificationKafkaEvent(
+                operationId,
+                login,
+                type,
+                amount
+            );
             kafkaTemplate.send(cashNotificationsTopic, operationId, event).get();
             return true;
         } catch (Exception ex) {

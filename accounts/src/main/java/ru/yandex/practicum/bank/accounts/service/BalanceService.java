@@ -4,11 +4,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.accounts.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.accounts.exception.OperationIdConflictException;
 import ru.yandex.practicum.bank.accounts.persistence.entity.BalanceOperationEntity;
 import ru.yandex.practicum.bank.accounts.persistence.repository.AccountRepository;
 import ru.yandex.practicum.bank.accounts.persistence.repository.BalanceOperationRepository;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 @Service
 public class BalanceService {

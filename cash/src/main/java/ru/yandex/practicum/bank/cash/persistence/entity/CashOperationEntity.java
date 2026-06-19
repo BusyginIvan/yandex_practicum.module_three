@@ -12,8 +12,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.time.Instant;
 

@@ -16,10 +16,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.yandex.practicum.bank.cash.config.CashE2eTestConfig;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.integration.accounts.AccountsClient;
 import ru.yandex.practicum.bank.cash.integration.kafka.NotificationsKafkaProducer;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.util.List;
 import java.util.Map;

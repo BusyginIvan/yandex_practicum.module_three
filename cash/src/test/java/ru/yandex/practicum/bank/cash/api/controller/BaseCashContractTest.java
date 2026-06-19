@@ -11,11 +11,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import ru.yandex.practicum.bank.cash.config.SecurityConfig;
 import ru.yandex.practicum.bank.cash.config.SecurityTestConfig;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.service.CashService;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 

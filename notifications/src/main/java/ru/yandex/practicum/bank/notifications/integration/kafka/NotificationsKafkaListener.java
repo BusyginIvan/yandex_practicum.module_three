@@ -2,9 +2,9 @@ package ru.yandex.practicum.bank.notifications.integration.kafka;
 
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
-import ru.yandex.practicum.bank.notifications.integration.kafka.model.CashNotificationKafkaEvent;
-import ru.yandex.practicum.bank.notifications.integration.kafka.model.ProfileNotificationKafkaEvent;
-import ru.yandex.practicum.bank.notifications.integration.kafka.model.TransferNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.CashNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.ProfileNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.TransferNotificationKafkaEvent;
 import ru.yandex.practicum.bank.notifications.service.NotificationsService;
 
 @Component

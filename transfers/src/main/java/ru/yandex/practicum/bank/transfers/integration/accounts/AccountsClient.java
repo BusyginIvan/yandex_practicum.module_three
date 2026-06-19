@@ -5,11 +5,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationRequest;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.transfers.domain.BalanceOperationType;
-import ru.yandex.practicum.bank.transfers.integration.accounts.model.AccountsBalanceOperationErrorCode;
-import ru.yandex.practicum.bank.transfers.integration.accounts.model.AccountsBalanceOperationErrorResponse;
-import ru.yandex.practicum.bank.transfers.integration.accounts.model.AccountsBalanceOperationRequest;
 
 @Component
 public class AccountsClient {
@@ -31,17 +31,17 @@ public class AccountsClient {
             accountsRestClient.post()
                 .uri("/{login}/balance", login)
                 .header("Operation-Id", operationId)
-                .body(new AccountsBalanceOperationRequest(type, amount))
+                .body(new BalanceOperationRequest(type, amount))
                 .retrieve()
                 .toBodilessEntity();
             return BalanceOperationResult.SUCCESS;
         } catch (RestClientResponseException ex) {
             try {
-                AccountsBalanceOperationErrorResponse response =
-                    ex.getResponseBodyAs(AccountsBalanceOperationErrorResponse.class);
+                BalanceOperationErrorResponse response =
+                    ex.getResponseBodyAs(BalanceOperationErrorResponse.class);
                 if (response == null) {
                     log.error("Balance request failed with HTTP status {}, response body is empty", ex.getStatusCode());
-                } else if (response.code() == AccountsBalanceOperationErrorCode.INSUFFICIENT_FUNDS) {
+                } else if (response.code() == BalanceOperationErrorCode.INSUFFICIENT_FUNDS) {
                     return BalanceOperationResult.INSUFFICIENT_FUNDS;
                 } else {
                     log.error("Balance request failed with HTTP status {}", ex.getStatusCode());

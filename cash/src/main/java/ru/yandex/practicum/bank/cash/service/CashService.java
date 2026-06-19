@@ -4,12 +4,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.integration.accounts.AccountsClient;
 import ru.yandex.practicum.bank.cash.integration.kafka.NotificationsKafkaProducer;
 import ru.yandex.practicum.bank.cash.persistence.entity.CashOperationEntity;
 import ru.yandex.practicum.bank.cash.persistence.repository.CashOperationRepository;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.util.UUID;
 

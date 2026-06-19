@@ -11,7 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.accounts.domain.BalanceOperationType;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 @Entity
 @Table(name = "balance_operations")

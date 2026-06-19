@@ -17,11 +17,11 @@ import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.ContainerTestUtils;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.CashNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.ProfileNotificationKafkaEvent;
+import ru.yandex.practicum.bank.contracts.kafka.notifications.TransferNotificationKafkaEvent;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.notifications.config.PostgresTestConfig;
-import ru.yandex.practicum.bank.notifications.domain.CashOperationType;
-import ru.yandex.practicum.bank.notifications.integration.kafka.model.CashNotificationKafkaEvent;
-import ru.yandex.practicum.bank.notifications.integration.kafka.model.ProfileNotificationKafkaEvent;
-import ru.yandex.practicum.bank.notifications.integration.kafka.model.TransferNotificationKafkaEvent;
 
 import java.time.Duration;
 import java.util.List;
@@ -64,21 +64,21 @@ class NotificationsE2eTest {
         String secondOperationId = UUID.randomUUID().toString();
 
         sendEvent("notifications.cash", firstOperationId,
-            new CashNotificationKafkaEvent(firstOperationId, "alice", CashOperationType.DEPOSIT, 100));
+            new CashNotificationKafkaEvent(firstOperationId, "alice", BalanceOperationType.DEPOSIT, 100));
         assertEventuallyProcessedAndLogged(output,
             "Notification for user alice: deposited 100 rubles.",
             1,
             firstOperationId);
 
         sendEvent("notifications.cash", firstOperationId,
-            new CashNotificationKafkaEvent(firstOperationId, "alice", CashOperationType.DEPOSIT, 100));
+            new CashNotificationKafkaEvent(firstOperationId, "alice", BalanceOperationType.DEPOSIT, 100));
         assertEventuallyProcessedAndLogged(output,
             "Notification for user alice: deposited 100 rubles.",
             1,
             firstOperationId);
 
         sendEvent("notifications.cash", secondOperationId,
-            new CashNotificationKafkaEvent(secondOperationId, "alice", CashOperationType.DEPOSIT, 100));
+            new CashNotificationKafkaEvent(secondOperationId, "alice", BalanceOperationType.DEPOSIT, 100));
         assertEventuallyProcessedAndLogged(output,
             "Notification for user alice: deposited 100 rubles.",
             2,

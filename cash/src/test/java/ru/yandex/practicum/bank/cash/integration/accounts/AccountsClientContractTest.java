@@ -3,8 +3,8 @@ package ru.yandex.practicum.bank.cash.integration.accounts;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.integration.AbstractClientContractTest;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -2,10 +2,10 @@ package ru.yandex.practicum.bank.ui.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.ui.domain.AccountDetails;
 import ru.yandex.practicum.bank.ui.domain.AccountListItem;
 import ru.yandex.practicum.bank.ui.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.ui.domain.CashOperationType;
 import ru.yandex.practicum.bank.ui.domain.MessageType;
 import ru.yandex.practicum.bank.ui.integration.accounts.AccountsClient;
 import ru.yandex.practicum.bank.ui.integration.cash.CashClient;
@@ -38,11 +38,11 @@ public class MainService {
         fillModel(model, profile, null, null);
     }
 
-    public void performCashOperation(Model model, int amount, CashOperationType type) {
+    public void performCashOperation(Model model, int amount, BalanceOperationType type) {
         BalanceOperationStatus status = cashClient.performCashOperation(amount, type);
         switch (status) {
             case SUCCESS -> fillModel(model,
-                type == CashOperationType.DEPOSIT
+                type == BalanceOperationType.DEPOSIT
                     ? "Положено %d руб".formatted(amount)
                     : "Снято %d руб".formatted(amount),
                 MessageType.SUCCESS);

@@ -10,11 +10,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.yandex.practicum.bank.accounts.api.model.BalanceOperationErrorCode;
-import ru.yandex.practicum.bank.accounts.api.model.BalanceOperationErrorResponse;
-import ru.yandex.practicum.bank.accounts.api.model.BalanceOperationRequest;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.accounts.service.BalanceService;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.accounts.BalanceOperationRequest;
 
 @RestController
 @RequestMapping("/accounts")
