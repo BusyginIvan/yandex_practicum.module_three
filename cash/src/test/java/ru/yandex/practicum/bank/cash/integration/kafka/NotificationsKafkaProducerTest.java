@@ -18,9 +18,11 @@ import static org.mockito.Mockito.when;
 
 class NotificationsKafkaProducerTest {
     private static final String TOPIC = "notifications.cash";
+    private static final long SYNC_TIMEOUT_MS = 5000;
 
     private final KafkaTemplate<String, Object> kafkaTemplate = mock(KafkaTemplate.class);
-    private final NotificationsKafkaProducer producer = new NotificationsKafkaProducer(kafkaTemplate, TOPIC);
+    private final NotificationsKafkaProducer producer =
+        new NotificationsKafkaProducer(kafkaTemplate, SYNC_TIMEOUT_MS, TOPIC);
 
     @Test
     void sendCashNotificationReturnsTrueWhenKafkaSendSucceeds() {

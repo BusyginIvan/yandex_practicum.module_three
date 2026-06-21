@@ -15,3 +15,5 @@ kafka:
       cash: notifications.cash
       profile: notifications.profile
       transfer: notifications.transfer
+  producer:
+    sync-timeout-ms: 5000

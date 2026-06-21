@@ -7,18 +7,23 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.bank.contracts.kafka.notifications.ProfileNotificationKafkaEvent;
 
+import java.util.concurrent.TimeUnit;
+
 @Component
 public class NotificationsKafkaProducer {
     private static final Logger log = LoggerFactory.getLogger(NotificationsKafkaProducer.class);
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final long syncTimeoutMs;
     private final String profileNotificationsTopic;
 
     public NotificationsKafkaProducer(
         KafkaTemplate<String, Object> kafkaTemplate,
+        @Value("${kafka.producer.sync-timeout-ms}") long syncTimeoutMs,
         @Value("${kafka.topics.notifications.profile}") String profileNotificationsTopic
     ) {
         this.kafkaTemplate = kafkaTemplate;
+        this.syncTimeoutMs = syncTimeoutMs;
         this.profileNotificationsTopic = profileNotificationsTopic;
     }
 
@@ -28,7 +33,7 @@ public class NotificationsKafkaProducer {
                 profileNotificationsTopic,
                 operationId,
                 new ProfileNotificationKafkaEvent(operationId, login)
-            ).get();
+            ).get(syncTimeoutMs, TimeUnit.MILLISECONDS);
             return true;
         } catch (Exception ex) {
             log.error("Failed to publish profile notification event, operationId={}", operationId, ex);
