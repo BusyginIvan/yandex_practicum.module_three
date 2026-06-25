@@ -3,9 +3,9 @@ package ru.yandex.practicum.bank.ui.integration.accounts;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import ru.yandex.practicum.bank.contracts.rest.accounts.UpdateAccountRequest;
 import ru.yandex.practicum.bank.ui.domain.AccountDetails;
 import ru.yandex.practicum.bank.ui.domain.AccountListItem;
-import ru.yandex.practicum.bank.ui.integration.accounts.model.UpdateAccountRequest;
 
 import java.time.LocalDate;
 import java.util.List;

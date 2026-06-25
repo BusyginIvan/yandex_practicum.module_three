@@ -3,7 +3,7 @@ package ru.yandex.practicum.bank.notifications.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import ru.yandex.practicum.bank.notifications.domain.CashOperationType;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.notifications.persistence.repository.ProcessedNotificationRepository;
 
 @Service
@@ -19,7 +19,7 @@ public class NotificationsService {
     public void sendCashOperationNotification(
         String operationId,
         String login,
-        CashOperationType type,
+        BalanceOperationType type,
         int amount
     ) {
         if (processedNotificationRepository.createIfMissing(operationId) == 0) return;
@@ -27,7 +27,7 @@ public class NotificationsService {
         log.info(
             "Notification for user {}: {} {} rubles.",
             login,
-            type == CashOperationType.DEPOSIT ? "deposited" : "withdrew",
+            type == BalanceOperationType.DEPOSIT ? "deposited" : "withdrew",
             amount
         );
     }

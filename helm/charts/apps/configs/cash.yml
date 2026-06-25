@@ -5,6 +5,13 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   jpa.hibernate.ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${kafka.bootstrap-servers}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
   sql.init.mode: ${postgres.sql.init.mode:never}
   security.oauth2:
     resourceserver.jwt:
@@ -21,7 +28,6 @@ spring:
 
 integration:
   accounts.base-url: http://accounts/accounts
-  notifications.base-url: http://notifications/notifications
 
 cash:
   retry:

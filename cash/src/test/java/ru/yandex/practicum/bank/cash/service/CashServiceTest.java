@@ -3,10 +3,10 @@ package ru.yandex.practicum.bank.cash.service;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.persistence.entity.CashOperationEntity;
 import ru.yandex.practicum.bank.cash.support.AbstractBusinessLayerTest;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -130,7 +130,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
             100,
             CashOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(true);
 
         boolean sent = cashService.sendNotification(operation);
@@ -149,7 +149,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
             100,
             CashOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(false);
 
         boolean sent = cashService.sendNotification(operation);
@@ -168,7 +168,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
             100,
             CashOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(true);
         doThrow(new RuntimeException("db failure")).when(cashOperationRepository).save(operation);
 

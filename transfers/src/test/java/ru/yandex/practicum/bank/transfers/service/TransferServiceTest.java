@@ -2,8 +2,8 @@ package ru.yandex.practicum.bank.transfers.service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.transfers.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationResult;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationStage;
 import ru.yandex.practicum.bank.transfers.persistence.entity.TransferOperationEntity;
@@ -211,7 +211,7 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
             "deposit-1",
             TransferOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendTransferNotification("operation-1", "alice", "bob", 250))
+        when(notificationsKafkaProducer.sendTransferNotification("operation-1", "alice", "bob", 250))
             .thenReturn(true);
 
         transferService.sendNotification(operation);
@@ -231,7 +231,7 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
             "deposit-1",
             TransferOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendTransferNotification("operation-1", "alice", "bob", 250))
+        when(notificationsKafkaProducer.sendTransferNotification("operation-1", "alice", "bob", 250))
             .thenReturn(false);
 
         transferService.sendNotification(operation);
@@ -251,7 +251,7 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
             "deposit-1",
             TransferOperationStage.NOTIFICATION_PENDING
         );
-        when(notificationsClient.sendTransferNotification("operation-1", "alice", "bob", 250))
+        when(notificationsKafkaProducer.sendTransferNotification("operation-1", "alice", "bob", 250))
             .thenReturn(true);
         doThrow(new RuntimeException("db failure")).when(transferOperationRepository).save(operation);
 

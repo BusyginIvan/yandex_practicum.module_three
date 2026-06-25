@@ -8,6 +8,9 @@ dependencies:
   - name: postgres
     version: 0.1.0
     repository: file://charts/postgres
+  - name: kafka
+    version: 32.4.3
+    repository: https://charts.bitnami.com/bitnami
   - name: keycloak
     version: 0.1.0
     repository: file://charts/keycloak

@@ -27,7 +27,7 @@ tasks:
   deploy:
     desc: Deploy the Helm release into Kubernetes
     cmds:
-      - 'helm dependency build {{.CHART_PATH}}'
+      - 'helm dependency update {{.CHART_PATH}}'
       - 'helm upgrade --install banking-platform {{.CHART_PATH}} --namespace {{.NAMESPACE}} --create-namespace -f {{.CHART_PATH}}/values.yaml -f {{.CHART_PATH}}/values.secrets.yaml'
 
   uninstall:

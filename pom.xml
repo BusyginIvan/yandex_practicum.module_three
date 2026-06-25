@@ -32,6 +32,7 @@
     </dependencies></dependencyManagement>
 
     <modules>
+        <module>common</module>
         <module>bank-ui</module>
         <module>gateway</module>
         <module>accounts</module>

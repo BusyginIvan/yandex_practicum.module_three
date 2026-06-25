@@ -5,6 +5,14 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   jpa.hibernate.ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${kafka.bootstrap-servers}
+    consumer:
+      group-id: notifications
+      enable-auto-commit: false
+      auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
   sql.init.mode: ${postgres.sql.init.mode:never}
   security.oauth2:
     resourceserver.jwt:

@@ -3,12 +3,12 @@ package ru.yandex.practicum.bank.transfers.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.transfers.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationResult;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationStage;
 import ru.yandex.practicum.bank.transfers.integration.accounts.AccountsClient;
-import ru.yandex.practicum.bank.transfers.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.transfers.integration.kafka.NotificationsKafkaProducer;
 import ru.yandex.practicum.bank.transfers.persistence.entity.TransferOperationEntity;
 import ru.yandex.practicum.bank.transfers.persistence.repository.TransferOperationRepository;
 
@@ -19,18 +19,18 @@ public class TransferService {
     private static final Logger log = LoggerFactory.getLogger(TransferService.class);
 
     private final AccountsClient accountsClient;
-    private final NotificationsClient notificationsClient;
+    private final NotificationsKafkaProducer notificationsKafkaProducer;
     private final TransferOperationRepository transferOperationRepository;
     private final CurrentAccountService currentAccountService;
 
     public TransferService(
         AccountsClient accountsClient,
-        NotificationsClient notificationsClient,
+        NotificationsKafkaProducer notificationsKafkaProducer,
         TransferOperationRepository transferOperationRepository,
         CurrentAccountService currentAccountService
     ) {
         this.accountsClient = accountsClient;
-        this.notificationsClient = notificationsClient;
+        this.notificationsKafkaProducer = notificationsKafkaProducer;
         this.transferOperationRepository = transferOperationRepository;
         this.currentAccountService = currentAccountService;
     }
@@ -114,7 +114,7 @@ public class TransferService {
             );
         }
 
-        if (notificationsClient.sendTransferNotification(
+        if (notificationsKafkaProducer.sendTransferNotification(
             operation.getOperationId(),
             operation.getSenderLogin(),
             operation.getRecipientLogin(),

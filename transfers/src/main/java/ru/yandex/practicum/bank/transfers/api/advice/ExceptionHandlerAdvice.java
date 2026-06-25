@@ -4,14 +4,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import ru.yandex.practicum.bank.transfers.api.model.TransferOperationErrorCode;
-import ru.yandex.practicum.bank.transfers.api.model.TransferOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferOperationErrorResponse;
 
 @RestControllerAdvice
 public class ExceptionHandlerAdvice {

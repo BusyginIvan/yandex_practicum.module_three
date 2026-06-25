@@ -5,8 +5,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.accounts.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.accounts.persistence.entity.BalanceOperationEntity;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 public interface BalanceOperationRepository extends JpaRepository<BalanceOperationEntity, String> {
     default int createIfMissing(

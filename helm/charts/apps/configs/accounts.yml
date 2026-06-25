@@ -5,22 +5,18 @@ spring:
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   jpa.hibernate.ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${kafka.bootstrap-servers}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
   sql.init.mode: ${postgres.sql.init.mode:never}
   security.oauth2:
     resourceserver.jwt:
       issuer-uri: ${keycloak.issuer-uri}
       jwk-set-uri: ${keycloak.openid-connect-uri}/certs
-    client:
-      provider.keycloak:
-        token-uri: ${keycloak.openid-connect-uri}/token
-      registration.accounts:
-        provider: keycloak
-        authorization-grant-type: client_credentials
-        client-id: ${KEYCLOAK_ACCOUNTS_CLIENT_ID}
-        client-secret: ${KEYCLOAK_ACCOUNTS_CLIENT_SECRET}
-
-integration:
-  notifications.base-url: http://notifications/notifications
 
 accounts:
   notifications:

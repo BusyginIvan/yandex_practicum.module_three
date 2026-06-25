@@ -6,7 +6,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import ru.yandex.practicum.bank.transfers.config.BusinessLayerTestConfig;
 import ru.yandex.practicum.bank.transfers.integration.accounts.AccountsClient;
-import ru.yandex.practicum.bank.transfers.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.transfers.integration.kafka.NotificationsKafkaProducer;
 import ru.yandex.practicum.bank.transfers.persistence.repository.TransferOperationRepository;
 import ru.yandex.practicum.bank.transfers.service.CurrentAccountService;
 
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.reset;
 public abstract class AbstractBusinessLayerTest {
 
     @Autowired protected AccountsClient accountsClient;
-    @Autowired protected NotificationsClient notificationsClient;
+    @Autowired protected NotificationsKafkaProducer notificationsKafkaProducer;
     @Autowired protected TransferOperationRepository transferOperationRepository;
     @Autowired protected CurrentAccountService currentAccountService;
 
@@ -32,7 +32,7 @@ public abstract class AbstractBusinessLayerTest {
     void resetMocks() {
         reset(
             accountsClient,
-            notificationsClient,
+            notificationsKafkaProducer,
             transferOperationRepository,
             currentAccountService
         );

@@ -8,7 +8,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.ui.Model;
-import ru.yandex.practicum.bank.ui.domain.CashOperationType;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.ui.service.MainService;
 
 import java.time.LocalDate;
@@ -102,11 +102,11 @@ class MainControllerTest extends AbstractControllerTest {
             new PostRequestSpec(
                 post("/cash")
                     .param("amount", "100")
-                    .param("action", CashOperationType.DEPOSIT.name()),
+                    .param("action", BalanceOperationType.DEPOSIT.name()),
                 service -> verify(service).performCashOperation(
                     any(Model.class),
                     eq(100),
-                    eq(CashOperationType.DEPOSIT)
+                    eq(BalanceOperationType.DEPOSIT)
                 )
             ),
             new PostRequestSpec(
@@ -132,7 +132,7 @@ class MainControllerTest extends AbstractControllerTest {
                 .param("birthdate", "1990-01-02"),
             post("/cash")
                 .param("amount", "0")
-                .param("action", CashOperationType.DEPOSIT.name()),
+                .param("action", BalanceOperationType.DEPOSIT.name()),
             post("/transfer")
                 .param("amount", "100")
                 .param("login", "a".repeat(256))

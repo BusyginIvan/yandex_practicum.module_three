@@ -5,8 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import ru.yandex.practicum.bank.cash.api.model.CashOperationErrorCode;
-import ru.yandex.practicum.bank.cash.api.model.CashOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationErrorResponse;
 
 @RestControllerAdvice
 public class ExceptionHandlerAdvice {

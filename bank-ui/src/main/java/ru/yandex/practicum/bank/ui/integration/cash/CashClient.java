@@ -5,11 +5,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationRequest;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.ui.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.ui.domain.CashOperationType;
-import ru.yandex.practicum.bank.ui.integration.cash.model.CashOperationErrorCode;
-import ru.yandex.practicum.bank.ui.integration.cash.model.CashOperationErrorResponse;
-import ru.yandex.practicum.bank.ui.integration.cash.model.CashOperationRequest;
 
 @Component
 public class CashClient {
@@ -20,7 +20,7 @@ public class CashClient {
         this.cashRestClient = cashRestClient;
     }
 
-    public BalanceOperationStatus performCashOperation(int amount, CashOperationType type) {
+    public BalanceOperationStatus performCashOperation(int amount, BalanceOperationType type) {
         try {
             int statusCode = cashRestClient.post()
                 .body(new CashOperationRequest(type, amount))

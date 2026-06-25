@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Primary;
 import ru.yandex.practicum.bank.transfers.integration.accounts.AccountsClient;
-import ru.yandex.practicum.bank.transfers.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.transfers.integration.kafka.NotificationsKafkaProducer;
 import ru.yandex.practicum.bank.transfers.persistence.repository.TransferOperationRepository;
 import ru.yandex.practicum.bank.transfers.service.CurrentAccountService;
 
@@ -24,8 +24,8 @@ public class BusinessLayerTestConfig {
     }
 
     @Bean
-    public NotificationsClient notificationsClient() {
-        return mock(NotificationsClient.class);
+    public NotificationsKafkaProducer notificationsKafkaProducer() {
+        return mock(NotificationsKafkaProducer.class);
     }
 
     @Bean

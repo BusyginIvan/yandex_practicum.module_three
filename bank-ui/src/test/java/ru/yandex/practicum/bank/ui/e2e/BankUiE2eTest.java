@@ -13,11 +13,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.ui.config.BankUiE2eTestConfig;
 import ru.yandex.practicum.bank.ui.domain.AccountDetails;
 import ru.yandex.practicum.bank.ui.domain.AccountListItem;
 import ru.yandex.practicum.bank.ui.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.ui.domain.CashOperationType;
 import ru.yandex.practicum.bank.ui.integration.accounts.AccountsClient;
 import ru.yandex.practicum.bank.ui.integration.cash.CashClient;
 import ru.yandex.practicum.bank.ui.integration.transfers.TransfersClient;
@@ -122,11 +122,11 @@ class BankUiE2eTest {
             new OperationRequestSpec(
                 "cash",
                 "Положено 100 руб",
-                clients -> when(clients.cashClient().performCashOperation(100, CashOperationType.DEPOSIT))
+                clients -> when(clients.cashClient().performCashOperation(100, BalanceOperationType.DEPOSIT))
                     .thenReturn(BalanceOperationStatus.SUCCESS),
                 post("/cash")
                     .param("amount", "100")
-                    .param("action", CashOperationType.DEPOSIT.name())
+                    .param("action", BalanceOperationType.DEPOSIT.name())
             ),
             new OperationRequestSpec(
                 "transfer",

@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.accounts.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.accounts.exception.OperationIdConflictException;
 import ru.yandex.practicum.bank.accounts.persistence.entity.BalanceOperationEntity;
 import ru.yandex.practicum.bank.accounts.support.AbstractBusinessLayerTest;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.util.Optional;
 

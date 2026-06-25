@@ -7,11 +7,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.yandex.practicum.bank.cash.api.model.CashOperationErrorCode;
-import ru.yandex.practicum.bank.cash.api.model.CashOperationErrorResponse;
-import ru.yandex.practicum.bank.cash.api.model.CashOperationRequest;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.cash.service.CashService;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.cash.CashOperationRequest;
 
 @RestController
 @RequestMapping("/cash")

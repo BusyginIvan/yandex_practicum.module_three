@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.yandex.practicum.bank.transfers.api.model.TransferOperationErrorCode;
-import ru.yandex.practicum.bank.transfers.api.model.TransferOperationErrorResponse;
-import ru.yandex.practicum.bank.transfers.api.model.TransferRequest;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferOperationErrorCode;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferOperationErrorResponse;
+import ru.yandex.practicum.bank.contracts.rest.transfers.TransferRequest;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationResult;
 import ru.yandex.practicum.bank.transfers.service.TransferService;
 

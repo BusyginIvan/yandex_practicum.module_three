@@ -13,10 +13,10 @@ import ru.yandex.practicum.bank.accounts.config.SecurityTestConfig;
 import ru.yandex.practicum.bank.accounts.domain.Account;
 import ru.yandex.practicum.bank.accounts.domain.AccountListItem;
 import ru.yandex.practicum.bank.accounts.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.accounts.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.accounts.exception.OperationIdConflictException;
 import ru.yandex.practicum.bank.accounts.service.AccountsService;
 import ru.yandex.practicum.bank.accounts.service.BalanceService;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.time.LocalDate;
 import java.util.List;

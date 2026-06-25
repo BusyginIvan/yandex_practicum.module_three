@@ -3,10 +3,10 @@ package ru.yandex.practicum.bank.cash.cron;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
-import ru.yandex.practicum.bank.cash.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.persistence.entity.CashOperationEntity;
 import ru.yandex.practicum.bank.cash.support.AbstractBusinessLayerTest;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 
 import java.util.List;
 
@@ -39,9 +39,9 @@ class CashNotificationsCronTest extends AbstractBusinessLayerTest {
             CashOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         )).thenReturn(List.of(firstOperation, secondOperation));
-        when(notificationsClient.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
+        when(notificationsKafkaProducer.sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT))
             .thenReturn(true);
-        when(notificationsClient.sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW))
+        when(notificationsKafkaProducer.sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW))
             .thenReturn(false);
 
         cashNotificationsCron.sendNotifications();
@@ -50,8 +50,8 @@ class CashNotificationsCronTest extends AbstractBusinessLayerTest {
             CashOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient).sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT);
-        verify(notificationsClient).sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW);
+        verify(notificationsKafkaProducer).sendCashNotification("operation-1", "alice", 100, BalanceOperationType.DEPOSIT);
+        verify(notificationsKafkaProducer).sendCashNotification("operation-2", "bob", 50, BalanceOperationType.WITHDRAW);
         verify(cashOperationRepository).save(firstOperation);
         verify(cashOperationRepository, never()).save(secondOperation);
     }
@@ -69,7 +69,7 @@ class CashNotificationsCronTest extends AbstractBusinessLayerTest {
             CashOperationStage.NOTIFICATION_PENDING,
             PageRequest.of(0, 10)
         );
-        verify(notificationsClient, never()).sendCashNotification(
+        verify(notificationsKafkaProducer, never()).sendCashNotification(
             org.mockito.ArgumentMatchers.anyString(),
             org.mockito.ArgumentMatchers.anyString(),
             org.mockito.ArgumentMatchers.anyInt(),

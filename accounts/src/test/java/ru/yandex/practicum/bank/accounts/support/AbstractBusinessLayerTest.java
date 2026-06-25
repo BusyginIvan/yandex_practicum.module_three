@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import ru.yandex.practicum.bank.accounts.config.BusinessLayerTestConfig;
-import ru.yandex.practicum.bank.accounts.integration.notifications.NotificationsClient;
+import ru.yandex.practicum.bank.accounts.integration.kafka.NotificationsKafkaProducer;
 import ru.yandex.practicum.bank.accounts.persistence.repository.AccountRepository;
 import ru.yandex.practicum.bank.accounts.persistence.repository.BalanceOperationRepository;
 import ru.yandex.practicum.bank.accounts.persistence.repository.ProfileOperationRepository;
@@ -25,7 +25,7 @@ public abstract class AbstractBusinessLayerTest {
     @Autowired protected AccountRepository accountRepository;
     @Autowired protected BalanceOperationRepository balanceOperationRepository;
     @Autowired protected ProfileOperationRepository profileOperationRepository;
-    @Autowired protected NotificationsClient notificationsClient;
+    @Autowired protected NotificationsKafkaProducer notificationsKafkaProducer;
     @Autowired protected CurrentAccountService currentAccountService;
 
     @BeforeEach
@@ -34,7 +34,7 @@ public abstract class AbstractBusinessLayerTest {
             accountRepository,
             balanceOperationRepository,
             profileOperationRepository,
-            notificationsClient,
+            notificationsKafkaProducer,
             currentAccountService
         );
     }

@@ -6,4 +6,14 @@ keycloak:
 
 postgres:
   base-url: {{ printf "jdbc:postgresql://%s:%v/%s" .Values.global.postgres.host .Values.global.postgres.port .Values.global.postgres.database }}
-  sql.init.mode: always  # never, always
+  sql.init.mode: never  # never, always
+
+kafka:
+  bootstrap-servers: {{ printf "%s-kafka:9092" .Release.Name }}
+  topics:
+    notifications:
+      cash: notifications.cash
+      profile: notifications.profile
+      transfer: notifications.transfer
+  producer:
+    sync-timeout-ms: 5000

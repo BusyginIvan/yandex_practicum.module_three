@@ -2,8 +2,8 @@ package ru.yandex.practicum.bank.transfers.integration.accounts;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
-import ru.yandex.practicum.bank.transfers.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.integration.AbstractClientContractTest;
 
 import static org.assertj.core.api.Assertions.assertThat;

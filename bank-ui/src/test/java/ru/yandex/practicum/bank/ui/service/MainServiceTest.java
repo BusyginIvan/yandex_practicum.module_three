@@ -6,10 +6,10 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
+import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.ui.domain.AccountDetails;
 import ru.yandex.practicum.bank.ui.domain.AccountListItem;
 import ru.yandex.practicum.bank.ui.domain.BalanceOperationStatus;
-import ru.yandex.practicum.bank.ui.domain.CashOperationType;
 import ru.yandex.practicum.bank.ui.domain.MessageType;
 
 import java.time.LocalDate;
@@ -41,7 +41,7 @@ class MainServiceTest extends AbstractServiceTest {
     @MethodSource("cashOperationCases")
     void performCashOperationFillsModel(
         BalanceOperationStatus status,
-        CashOperationType type,
+        BalanceOperationType type,
         String expectedMessage,
         MessageType expectedMessageType
     ) {
@@ -114,15 +114,15 @@ class MainServiceTest extends AbstractServiceTest {
 
     private static Stream<Arguments> cashOperationCases() {
         return Stream.of(
-            Arguments.of(BalanceOperationStatus.SUCCESS, CashOperationType.DEPOSIT,
+            Arguments.of(BalanceOperationStatus.SUCCESS, BalanceOperationType.DEPOSIT,
                 "Положено 100 руб", MessageType.SUCCESS),
-            Arguments.of(BalanceOperationStatus.SUCCESS, CashOperationType.WITHDRAW,
+            Arguments.of(BalanceOperationStatus.SUCCESS, BalanceOperationType.WITHDRAW,
                 "Снято 100 руб", MessageType.SUCCESS),
-            Arguments.of(BalanceOperationStatus.INSUFFICIENT_FUNDS, CashOperationType.WITHDRAW,
+            Arguments.of(BalanceOperationStatus.INSUFFICIENT_FUNDS, BalanceOperationType.WITHDRAW,
                 "Недостаточно средств на счету", MessageType.ERROR),
-            Arguments.of(BalanceOperationStatus.PROCESSING, CashOperationType.DEPOSIT,
+            Arguments.of(BalanceOperationStatus.PROCESSING, BalanceOperationType.DEPOSIT,
                 "Операция в обработке", MessageType.PENDING),
-            Arguments.of(BalanceOperationStatus.ERROR, CashOperationType.DEPOSIT,
+            Arguments.of(BalanceOperationStatus.ERROR, BalanceOperationType.DEPOSIT,
                 "Что-то пошло не так", MessageType.ERROR)
         );
     }
