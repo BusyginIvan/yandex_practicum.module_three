@@ -23,13 +23,16 @@ public class IntegrationClientsConfig {
 
     private final OAuth2AuthorizedClientManager authorizedClientManager;
     private final OAuth2AuthorizedClientService authorizedClientService;
+    private final RestClient.Builder restClientBuilder;
 
     public IntegrationClientsConfig(
         OAuth2AuthorizedClientManager authorizedClientManager,
-        OAuth2AuthorizedClientService authorizedClientService
+        OAuth2AuthorizedClientService authorizedClientService,
+        RestClient.Builder restClientBuilder
     ) {
         this.authorizedClientManager = authorizedClientManager;
         this.authorizedClientService = authorizedClientService;
+        this.restClientBuilder = restClientBuilder;
     }
 
     @Bean
@@ -46,7 +49,7 @@ public class IntegrationClientsConfig {
             OAuth2ClientHttpRequestInterceptor.authorizationFailureHandler(authorizedClientService)
         );
 
-        return RestClient.builder()
+        return restClientBuilder
             .baseUrl(baseUrl)
             .requestInterceptor(oauth2Interceptor)
             .build();
