@@ -5,6 +5,11 @@ management:
     propagation.type: b3
   zipkin.tracing.endpoint: http://zipkin:{{ .Values.zipkin.port }}/api/v2/spans
 
+spring:
+  kafka:
+    listener.observation-enabled: true
+    template.observation-enabled: true
+
 keycloak:
   issuer-uri: {{ printf "http://%s:%v/realms/%s" .Values.global.externalHost .Values.global.nodePorts.keycloak .Values.global.keycloak.realm }}
   openid-connect-uri: {{ printf "http://keycloak/realms/%s/protocol/openid-connect" .Values.global.keycloak.realm }}
