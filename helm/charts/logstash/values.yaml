@@ -1,0 +1,14 @@
+image:
+  repository: docker.elastic.co/logstash/logstash
+  tag: "8.15.3"
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+javaOpts: "-Xms256m -Xmx256m"

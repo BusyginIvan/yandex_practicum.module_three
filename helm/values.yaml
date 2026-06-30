@@ -14,6 +14,10 @@ global:
 zipkin:
   port: 9411
 
+logstash:
+  port: 5000
+  apiPort: 9600
+
 kafka:
   image:
     registry: docker.io
