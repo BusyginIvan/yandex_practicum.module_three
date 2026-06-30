@@ -17,6 +17,9 @@ dependencies:
   - name: zipkin
     version: 0.1.0
     repository: file://charts/zipkin
+  - name: elasticsearch
+    version: 0.1.0
+    repository: file://charts/elasticsearch
   - name: apps
     version: 0.1.0
     repository: file://charts/apps
