@@ -5,3 +5,5 @@ metadata:
 data:
   application.yml: |
 {{ tpl (.Files.Get "application.yml") . | indent 4 }}
+  logback-spring.xml: |
+{{ tpl (.Files.Get "logback-spring.xml") . | indent 4 }}

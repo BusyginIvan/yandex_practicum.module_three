@@ -5,6 +5,13 @@ management:
     propagation.type: b3
   zipkin.tracing.endpoint: http://zipkin:{{ .Values.zipkin.port }}/api/v2/spans
 
+logging:
+  config: /config/common/logback-spring.xml
+  logstash.destination: logstash:{{ .Values.logstash.port }}
+  level:
+    root: WARN
+    ru.yandex.practicum.bank: INFO
+
 spring:
   kafka:
     listener.observation-enabled: true

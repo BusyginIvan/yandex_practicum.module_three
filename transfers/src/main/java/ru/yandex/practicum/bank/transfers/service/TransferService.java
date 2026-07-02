@@ -2,6 +2,7 @@ package ru.yandex.practicum.bank.transfers.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
@@ -13,6 +14,9 @@ import ru.yandex.practicum.bank.transfers.persistence.entity.TransferOperationEn
 import ru.yandex.practicum.bank.transfers.persistence.repository.TransferOperationRepository;
 
 import java.util.UUID;
+import java.util.function.Function;
+
+import static net.logstash.logback.argument.StructuredArguments.keyValue;
 
 @Service
 public class TransferService {
@@ -54,6 +58,10 @@ public class TransferService {
     }
 
     public TransferOperationResult processOperation(TransferOperationEntity operation) {
+        return withMdcContext(operation, this::doProcessOperation);
+    }
+
+    private TransferOperationResult doProcessOperation(TransferOperationEntity operation) {
         if (operation.getStage() == TransferOperationStage.NEW) {
             BalanceOperationResult withdrawResult = accountsClient.performBalanceOperation(
                 operation.getWithdrawOperationId(),
@@ -93,6 +101,10 @@ public class TransferService {
             try {
                 operation.setStage(TransferOperationStage.NOTIFICATION_PENDING);
                 transferOperationRepository.save(operation);
+                log.info(
+                    "Transfer succeeded",
+                    keyValue("amount", operation.getAmount())
+                );
                 return TransferOperationResult.SUCCESS;
             } catch (Exception ex) {
                 log.error("Failed to persist transfer stage, operationId={}", operation.getOperationId(), ex);
@@ -106,7 +118,11 @@ public class TransferService {
         );
     }
 
-    public void sendNotification(TransferOperationEntity operation) {
+    public boolean sendNotification(TransferOperationEntity operation) {
+        return withMdcContext(operation, this::doSendNotification);
+    }
+
+    private boolean doSendNotification(TransferOperationEntity operation) {
         if (operation.getStage() != TransferOperationStage.NOTIFICATION_PENDING) {
             throw new IllegalStateException(
                 "Cannot send notification for transfer operation: unexpected stage '%s' for operationId=%s"
@@ -123,9 +139,24 @@ public class TransferService {
             try {
                 operation.setStage(TransferOperationStage.COMPLETED);
                 transferOperationRepository.save(operation);
+                return true;
             } catch (Exception ex) {
                 log.error("Failed to persist transfer stage, operationId={}", operation.getOperationId(), ex);
             }
+        }
+        return false;
+    }
+
+    private <T> T withMdcContext(TransferOperationEntity operation, Function<TransferOperationEntity, T> action) {
+        MDC.put("operationId", operation.getOperationId());
+        MDC.put("login", operation.getSenderLogin());
+        MDC.put("recipientLogin", operation.getRecipientLogin());
+        try {
+            return action.apply(operation);
+        } finally {
+            MDC.remove("operationId");
+            MDC.remove("login");
+            MDC.remove("recipientLogin");
         }
     }
 }
