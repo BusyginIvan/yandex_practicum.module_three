@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kibana-dashboard
+data:
+  dashboard.ndjson: |
+{{ .Files.Get "dashboard.ndjson" | indent 4 }}

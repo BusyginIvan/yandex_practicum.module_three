@@ -4,6 +4,7 @@ global:
     bankUi: 30080
     keycloak: 30081
     zipkin: 30082
+    kibana: 30083
   postgres:
     host: postgres
     port: 5432
