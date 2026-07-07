@@ -26,6 +26,9 @@ dependencies:
   - name: kibana
     version: 0.1.0
     repository: file://charts/kibana
+  - name: prometheus
+    version: 0.1.0
+    repository: file://charts/prometheus
   - name: apps
     version: 0.1.0
     repository: file://charts/apps

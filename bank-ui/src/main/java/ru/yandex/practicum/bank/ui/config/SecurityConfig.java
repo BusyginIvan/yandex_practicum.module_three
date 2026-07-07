@@ -21,7 +21,13 @@ public class SecurityConfig {
     ) throws Exception {
         security
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/oauth2/**", "/error", "/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers(
+                    "/oauth2/**",
+                    "/error",
+                    "/actuator/health",
+                    "/actuator/health/**",
+                    "/actuator/prometheus"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth2 -> oauth2
