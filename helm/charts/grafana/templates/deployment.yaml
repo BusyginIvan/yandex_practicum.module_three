@@ -30,6 +30,11 @@ spec:
             - name: datasources
               mountPath: /etc/grafana/provisioning/datasources/prometheus.yaml
               subPath: prometheus.yaml
+            - name: dashboard-providers
+              mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
+              subPath: dashboards.yaml
+            - name: dashboards
+              mountPath: /var/lib/grafana/dashboards/banking-platform
           readinessProbe:
             httpGet:
               path: /api/health
@@ -51,3 +56,12 @@ spec:
             items:
               - key: prometheus.yaml
                 path: prometheus.yaml
+        - name: dashboard-providers
+          configMap:
+            name: grafana-dashboard-providers
+            items:
+              - key: dashboards.yaml
+                path: dashboards.yaml
+        - name: dashboards
+          configMap:
+            name: grafana-dashboards
