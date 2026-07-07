@@ -5,6 +5,7 @@ global:
     keycloak: 30081
     zipkin: 30082
     kibana: 30083
+    grafana: 30084
   postgres:
     host: postgres
     port: 5432
