@@ -16,6 +16,12 @@
 - `keycloak` — авторизация и аутентификация
 - `postgres` — общая база данных
 - `kafka` — брокер сообщений
+- `zipkin` — просмотр распределённых трейсов
+- `prometheus` — сбор метрик
+- `grafana` — дашборды метрик и алерты
+- `elasticsearch` — хранилище логов
+- `logstash` — приём и доставка логов в Elasticsearch
+- `kibana` — просмотр логов
 
 ## Технологии
 
@@ -28,6 +34,11 @@
 - Spring MVC / Thymeleaf
 - Spring Data JPA / Hibernate
 - Spring Kafka
+- Micrometer / Spring Boot Actuator
+- Zipkin
+- Prometheus
+- Grafana
+- Elasticsearch / Logstash / Kibana
 - PostgreSQL
 - Helm
 - Kubernetes
@@ -42,17 +53,29 @@
 
 - один namespace: `banking-platform`
 - один umbrella chart: `helm/`
-- четыре дочерних chart'а:
+- дочерние chart'ы:
   - `postgres`
   - `keycloak`
   - `kafka`
+  - `zipkin`
+  - `elasticsearch`
+  - `logstash`
+  - `kibana`
+  - `prometheus`
+  - `grafana`
   - `apps` для `bank-ui`, `gateway`, `accounts`, `cash`, `transfers`, `notifications`
 - `postgres` разворачивается как `StatefulSet`
-- `bank-ui` и `keycloak` доступны снаружи через `NodePort`
+- снаружи через `NodePort` доступны:
+  - `bank-ui`
+  - `keycloak`
+  - `zipkin`
+  - `kibana`
+  - `grafana`
 
 ### Конфигурация
 
 - общий конфиг для Spring-приложений: [helm/application.yml](helm/application.yml)
+- общий лог-конфиг приложений: [helm/logback-spring.xml](helm/logback-spring.xml)
 - конфиги приложений: `helm/charts/apps/configs/*.yml`
 - общий `ConfigMap` создаётся в зонтичном чарте
 - service-specific `ConfigMap`-ы для приложений создаются в чарте `apps`
@@ -82,6 +105,15 @@
 - в локальном окружении Kafka разворачивается как single-node broker
 - топики `notifications.cash`, `notifications.profile` и `notifications.transfer` создаются при деплое автоматически
 - если меняется конфигурация Kafka, связанная с хранилищем или внутренними topic'ами broker'а, для локального стенда может потребоваться полное пересоздание namespace и PVC через `task clean`
+
+### Observability
+
+- HTTP-трейсы, JDBC-трейсы и Kafka-трейсы отправляются в `Zipkin`
+- все приложения публикуют метрики в `Prometheus` через `/actuator/prometheus`
+- в `Grafana` автоматически провижатся datasource, дашборды и alert rules
+- приложения пишут структурированные JSON-логи в `Logstash`
+- `Logstash` отправляет логи в `Elasticsearch`
+- логи просматриваются в `Kibana`
 
 ## Требования
 
@@ -212,6 +244,38 @@ task up
 
 - `http://localhost:30080` — `bank-ui`
 - `http://localhost:30081` — `keycloak`
+- `http://localhost:30082` — `zipkin`
+- `http://localhost:30083` — `kibana`
+- `http://localhost:30084` — `grafana`
+
+## Monitoring и Logging
+
+### Zipkin
+
+- принимает трейсы от всех Spring-приложений
+- используется B3 propagation
+- трассируются:
+  - входящие HTTP-запросы
+  - исходящие HTTP-запросы
+  - JDBC-запросы
+  - Kafka producer/listener операции
+
+### Prometheus и Grafana
+
+- `Prometheus` скрейпит `/actuator/prometheus` у всех приложений
+- собираются:
+  - HTTP-метрики (`RPS`, `4xx`, `5xx`, latency)
+  - стандартные JVM и Spring Boot метрики
+  - кастомные бизнес-метрики
+- в `Grafana` автоматически загружаются дашборды из:
+  - `helm/charts/grafana/dashboards`
+- в `Grafana` автоматически провижатся alert rules
+
+### ELK
+
+- приложения отправляют JSON-логи напрямую в `Logstash`
+- `stdout` контейнеров оставлен только для `WARN` / `ERROR`
+- `Kibana` используется для просмотра логов из `Elasticsearch`
 
 ## Основные команды
 
