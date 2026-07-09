@@ -26,17 +26,20 @@ public class TransferService {
     private final NotificationsKafkaProducer notificationsKafkaProducer;
     private final TransferOperationRepository transferOperationRepository;
     private final CurrentAccountService currentAccountService;
+    private final TransferMetrics transferMetrics;
 
     public TransferService(
         AccountsClient accountsClient,
         NotificationsKafkaProducer notificationsKafkaProducer,
         TransferOperationRepository transferOperationRepository,
-        CurrentAccountService currentAccountService
+        CurrentAccountService currentAccountService,
+        TransferMetrics transferMetrics
     ) {
         this.accountsClient = accountsClient;
         this.notificationsKafkaProducer = notificationsKafkaProducer;
         this.transferOperationRepository = transferOperationRepository;
         this.currentAccountService = currentAccountService;
+        this.transferMetrics = transferMetrics;
     }
 
     public TransferOperationResult performTransfer(int amount, String recipientLogin) {
@@ -76,6 +79,10 @@ public class TransferService {
                 if (withdrawResult == BalanceOperationResult.INSUFFICIENT_FUNDS) {
                     operation.setStage(TransferOperationStage.REJECTED_INSUFFICIENT_FUNDS);
                     transferOperationRepository.save(operation);
+                    transferMetrics.incrementInsufficientFunds(
+                        operation.getSenderLogin(),
+                        operation.getRecipientLogin()
+                    );
                     return TransferOperationResult.INSUFFICIENT_FUNDS;
                 } else {
                     operation.setStage(TransferOperationStage.WITHDRAW_SUCCEEDED);

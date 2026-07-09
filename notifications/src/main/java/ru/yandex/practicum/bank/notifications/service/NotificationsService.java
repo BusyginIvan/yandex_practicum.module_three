@@ -13,9 +13,14 @@ public class NotificationsService {
     private static final Logger log = LoggerFactory.getLogger(NotificationsService.class);
 
     private final ProcessedNotificationRepository processedNotificationRepository;
+    private final NotificationMetrics notificationMetrics;
 
-    public NotificationsService(ProcessedNotificationRepository processedNotificationRepository) {
+    public NotificationsService(
+        ProcessedNotificationRepository processedNotificationRepository,
+        NotificationMetrics notificationMetrics
+    ) {
         this.processedNotificationRepository = processedNotificationRepository;
+        this.notificationMetrics = notificationMetrics;
     }
 
     public void sendCashOperationNotification(
@@ -24,27 +29,37 @@ public class NotificationsService {
         BalanceOperationType type,
         int amount
     ) {
-        if (processedNotificationRepository.createIfMissing(operationId) == 0) return;
+        try {
+            if (processedNotificationRepository.createIfMissing(operationId) == 0) return;
 
-        log.info(
-            "Notification for user {}: {} {} rubles.",
-            login,
-            type == BalanceOperationType.DEPOSIT ? "deposited" : "withdrew",
-            amount,
-            keyValue("operationId", operationId),
-            keyValue("login", login)
-        );
+            log.info(
+                "Notification for user {}: {} {} rubles.",
+                login,
+                type == BalanceOperationType.DEPOSIT ? "deposited" : "withdrew",
+                amount,
+                keyValue("operationId", operationId),
+                keyValue("login", login)
+            );
+        } catch (RuntimeException ex) {
+            notificationMetrics.incrementFailedNotifications(login);
+            throw ex;
+        }
     }
 
     public void sendProfileUpdateNotification(String operationId, String login) {
-        if (processedNotificationRepository.createIfMissing(operationId) == 0) return;
+        try {
+            if (processedNotificationRepository.createIfMissing(operationId) == 0) return;
 
-        log.info(
-            "Notification for user {}: profile details were updated.",
-            login,
-            keyValue("operationId", operationId),
-            keyValue("login", login)
-        );
+            log.info(
+                "Notification for user {}: profile details were updated.",
+                login,
+                keyValue("operationId", operationId),
+                keyValue("login", login)
+            );
+        } catch (RuntimeException ex) {
+            notificationMetrics.incrementFailedNotifications(login);
+            throw ex;
+        }
     }
 
     public void sendTransferNotification(
@@ -53,15 +68,20 @@ public class NotificationsService {
         String recipientLogin,
         int amount
     ) {
-        if (processedNotificationRepository.createIfMissing(operationId) == 0) return;
+        try {
+            if (processedNotificationRepository.createIfMissing(operationId) == 0) return;
 
-        log.info(
-            "Notification for user {}: transferred {} rubles to user {}.",
-            senderLogin,
-            amount,
-            recipientLogin,
-            keyValue("operationId", operationId),
-            keyValue("login", senderLogin)
-        );
+            log.info(
+                "Notification for user {}: transferred {} rubles to user {}.",
+                senderLogin,
+                amount,
+                recipientLogin,
+                keyValue("operationId", operationId),
+                keyValue("login", senderLogin)
+            );
+        } catch (RuntimeException ex) {
+            notificationMetrics.incrementFailedNotifications(senderLogin);
+            throw ex;
+        }
     }
 }

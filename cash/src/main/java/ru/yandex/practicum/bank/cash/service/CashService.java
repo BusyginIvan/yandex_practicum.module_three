@@ -25,17 +25,20 @@ public class CashService {
     private final NotificationsKafkaProducer notificationsKafkaProducer;
     private final CashOperationRepository cashOperationRepository;
     private final CurrentAccountService currentAccountService;
+    private final CashMetrics cashMetrics;
 
     public CashService(
         AccountsClient accountsClient,
         NotificationsKafkaProducer notificationsKafkaProducer,
         CashOperationRepository cashOperationRepository,
-        CurrentAccountService currentAccountService
+        CurrentAccountService currentAccountService,
+        CashMetrics cashMetrics
     ) {
         this.accountsClient = accountsClient;
         this.notificationsKafkaProducer = notificationsKafkaProducer;
         this.cashOperationRepository = cashOperationRepository;
         this.currentAccountService = currentAccountService;
+        this.cashMetrics = cashMetrics;
     }
 
     public BalanceOperationResult performCashOperation(int amount, BalanceOperationType type) {
@@ -83,6 +86,9 @@ public class CashService {
             } else if (result == BalanceOperationResult.INSUFFICIENT_FUNDS) {
                 operation.setStage(CashOperationStage.REJECTED_INSUFFICIENT_FUNDS);
                 cashOperationRepository.save(operation);
+                if (operation.getType() == BalanceOperationType.WITHDRAW) {
+                    cashMetrics.incrementInsufficientFunds(operation.getLogin());
+                }
             }
         } catch (Exception ex) {
             log.error("Failed to persist cash operation state, operationId={}", operation.getOperationId(), ex);
