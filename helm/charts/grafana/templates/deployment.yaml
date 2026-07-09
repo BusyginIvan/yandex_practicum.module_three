@@ -33,6 +33,9 @@ spec:
             - name: dashboard-providers
               mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml
               subPath: dashboards.yaml
+            - name: alerting
+              mountPath: /etc/grafana/provisioning/alerting/rules.yaml
+              subPath: rules.yaml
             - name: dashboards
               mountPath: /var/lib/grafana/dashboards/banking-platform
           readinessProbe:
@@ -62,6 +65,12 @@ spec:
             items:
               - key: dashboards.yaml
                 path: dashboards.yaml
+        - name: alerting
+          configMap:
+            name: grafana-alerting
+            items:
+              - key: rules.yaml
+                path: rules.yaml
         - name: dashboards
           configMap:
             name: grafana-dashboards
