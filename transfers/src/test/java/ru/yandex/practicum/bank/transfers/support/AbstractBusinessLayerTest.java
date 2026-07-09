@@ -1,5 +1,6 @@
 package ru.yandex.practicum.bank.transfers.support;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
@@ -27,6 +28,8 @@ public abstract class AbstractBusinessLayerTest {
     @Autowired protected NotificationsKafkaProducer notificationsKafkaProducer;
     @Autowired protected TransferOperationRepository transferOperationRepository;
     @Autowired protected CurrentAccountService currentAccountService;
+
+    @Autowired protected MeterRegistry meterRegistry;
 
     @BeforeEach
     void resetMocks() {

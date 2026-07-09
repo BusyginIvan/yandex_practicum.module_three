@@ -1,7 +1,10 @@
 package ru.yandex.practicum.bank.cash.service;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import ru.yandex.practicum.bank.cash.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.cash.domain.CashOperationStage;
 import ru.yandex.practicum.bank.cash.persistence.entity.CashOperationEntity;
@@ -19,6 +22,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(OutputCaptureExtension.class)
 class CashServiceTest extends AbstractBusinessLayerTest {
     @Autowired
     private CashService cashService;
@@ -66,7 +70,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
     }
 
     @Test
-    void processOperationMarksOperationForNotificationAfterSuccessfulBalanceChange() {
+    void processOperationMarksOperationForNotificationAfterSuccessfulBalanceChange(CapturedOutput output) {
         CashOperationEntity operation = new CashOperationEntity(
             "operation-1",
             "alice",
@@ -82,6 +86,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
         assertThat(result).isEqualTo(BalanceOperationResult.SUCCESS);
         assertThat(operation.getStage()).isEqualTo(CashOperationStage.NOTIFICATION_PENDING);
         verify(cashOperationRepository).save(operation);
+        assertThat(output).contains("Cash operation succeeded");
     }
 
     @Test
@@ -101,6 +106,10 @@ class CashServiceTest extends AbstractBusinessLayerTest {
         assertThat(result).isEqualTo(BalanceOperationResult.INSUFFICIENT_FUNDS);
         assertThat(operation.getStage()).isEqualTo(CashOperationStage.REJECTED_INSUFFICIENT_FUNDS);
         verify(cashOperationRepository).save(operation);
+        assertThat(meterRegistry.get("bank.cash.withdraw.insufficient.funds")
+            .tag("login", "alice")
+            .counter()
+            .count()).isEqualTo(1.0);
     }
 
     @Test
