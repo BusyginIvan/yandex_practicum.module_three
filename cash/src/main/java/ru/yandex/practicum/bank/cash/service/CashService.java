@@ -87,7 +87,7 @@ public class CashService {
                 operation.setStage(CashOperationStage.REJECTED_INSUFFICIENT_FUNDS);
                 cashOperationRepository.save(operation);
                 if (operation.getType() == BalanceOperationType.WITHDRAW) {
-                    cashMetrics.incrementInsufficientFunds(operation.getLogin());
+                    cashMetrics.incrementInsufficientFunds();
                 }
             }
         } catch (Exception ex) {

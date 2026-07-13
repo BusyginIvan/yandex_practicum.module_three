@@ -91,6 +91,7 @@ class CashServiceTest extends AbstractBusinessLayerTest {
 
     @Test
     void processOperationMarksInsufficientFundsRejection() {
+        double countBefore = counterValue("bank.cash.withdraw.insufficient.funds");
         CashOperationEntity operation = new CashOperationEntity(
             "operation-1",
             "alice",
@@ -107,9 +108,8 @@ class CashServiceTest extends AbstractBusinessLayerTest {
         assertThat(operation.getStage()).isEqualTo(CashOperationStage.REJECTED_INSUFFICIENT_FUNDS);
         verify(cashOperationRepository).save(operation);
         assertThat(meterRegistry.get("bank.cash.withdraw.insufficient.funds")
-            .tag("login", "alice")
             .counter()
-            .count()).isEqualTo(1.0);
+            .count()).isEqualTo(countBefore + 1.0);
     }
 
     @Test
@@ -184,5 +184,10 @@ class CashServiceTest extends AbstractBusinessLayerTest {
         boolean sent = cashService.sendNotification(operation);
 
         assertThat(sent).isFalse();
+    }
+
+    private double counterValue(String name) {
+        var counter = meterRegistry.find(name).counter();
+        return counter == null ? 0.0 : counter.count();
     }
 }

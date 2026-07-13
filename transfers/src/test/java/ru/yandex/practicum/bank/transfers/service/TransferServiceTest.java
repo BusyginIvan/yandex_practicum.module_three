@@ -82,6 +82,7 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
 
     @Test
     void processOperationReturnsInsufficientFundsWhenWithdrawFails() {
+        double countBefore = counterValue("bank.transfer.insufficient.funds");
         TransferOperationEntity operation = new TransferOperationEntity(
             "operation-1",
             "alice",
@@ -101,10 +102,8 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
         verify(transferOperationRepository).save(operation);
         verify(accountsClient, never()).performBalanceOperation("deposit-1", "poor-bob", 100, BalanceOperationType.DEPOSIT);
         assertThat(meterRegistry.get("bank.transfer.insufficient.funds")
-            .tag("senderLogin", "alice")
-            .tag("recipientLogin", "poor-bob")
             .counter()
-            .count()).isEqualTo(1.0);
+            .count()).isEqualTo(countBefore + 1.0);
     }
 
     @Test
@@ -278,5 +277,10 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
             operation.getDepositOperationId(),
             operation.getStage()
         );
+    }
+
+    private double counterValue(String name) {
+        var counter = meterRegistry.find(name).counter();
+        return counter == null ? 0.0 : counter.count();
     }
 }

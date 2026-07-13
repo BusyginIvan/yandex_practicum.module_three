@@ -55,6 +55,7 @@ class NotificationsServiceTest {
 
     @Test
     void sendCashOperationNotificationIncrementsFailureMetric() {
+        double countBefore = counterValue("bank.notification.failed.attempts");
         when(processedNotificationRepository.createIfMissing("operation-1"))
             .thenThrow(new RuntimeException("db failure"));
 
@@ -66,8 +67,12 @@ class NotificationsServiceTest {
         )).isInstanceOf(RuntimeException.class);
 
         assertThat(meterRegistry.get("bank.notification.failed.attempts")
-            .tag("login", "alice")
             .counter()
-            .count()).isEqualTo(1.0);
+            .count()).isEqualTo(countBefore + 1.0);
+    }
+
+    private double counterValue(String name) {
+        var counter = meterRegistry.find(name).counter();
+        return counter == null ? 0.0 : counter.count();
     }
 }

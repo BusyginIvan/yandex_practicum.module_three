@@ -138,7 +138,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (operationType) (label_replace(rate(bank_cash_withdraw_insufficient_funds_total{login=~\"$login\"}[$__rate_interval]), \"operationType\", \"cash\", \"__name__\", \".*\") or label_replace(rate(bank_transfer_insufficient_funds_total{senderLogin=~\"$login\"}[$__rate_interval]), \"operationType\", \"transfer\", \"__name__\", \".*\"))",
+          "expr": "sum by (operationType) (label_replace(rate(bank_cash_withdraw_insufficient_funds_total[$__rate_interval]), \"operationType\", \"cash\", \"__name__\", \".*\") or label_replace(rate(bank_transfer_insufficient_funds_total[$__rate_interval]), \"operationType\", \"transfer\", \"__name__\", \".*\"))",
           "legendFormat": "{{operationType}}",
           "range": true,
           "refId": "A"
@@ -231,8 +231,8 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (login) (rate(bank_notification_failed_attempts_total{login=~\"$login\"}[$__rate_interval]))",
-          "legendFormat": "{{login}}",
+          "expr": "sum(rate(bank_notification_failed_attempts_total[$__rate_interval]))",
+          "legendFormat": "notifications",
           "range": true,
           "refId": "A"
         }
@@ -247,34 +247,8 @@
     "prometheus",
     "business-metrics"
   ],
-      "templating": {
-        "list": [
-      {
-        "current": {
-          "selected": false,
-          "text": "All",
-          "value": ".*"
-        },
-        "datasource": {
-          "type": "prometheus",
-          "uid": "prometheus"
-        },
-        "definition": "query_result(sum by (login) (bank_cash_withdraw_insufficient_funds_total or bank_notification_failed_attempts_total or label_replace(bank_transfer_insufficient_funds_total, \"login\", \"$1\", \"senderLogin\", \"(.*)\")))",
-        "includeAll": true,
-        "allValue": ".*",
-        "label": "Login",
-        "name": "login",
-        "options": [],
-        "query": {
-          "query": "query_result(sum by (login) (bank_cash_withdraw_insufficient_funds_total or bank_notification_failed_attempts_total or label_replace(bank_transfer_insufficient_funds_total, \"login\", \"$1\", \"senderLogin\", \"(.*)\")))",
-          "refId": "StandardVariableQuery"
-        },
-        "regex": "/login=\"([^\"]+)\"/",
-        "refresh": 2,
-        "sort": 1,
-        "type": "query"
-      }
-    ]
+  "templating": {
+    "list": []
   },
   "time": {
     "from": "now-6h",

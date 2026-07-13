@@ -11,11 +11,7 @@ public class CashMetrics {
         this.meterRegistry = meterRegistry;
     }
 
-    public void incrementInsufficientFunds(String login) {
-        meterRegistry.counter(
-            "bank.cash.withdraw.insufficient.funds",
-            "login",
-            login
-        ).increment();
+    public void incrementInsufficientFunds() {
+        meterRegistry.counter("bank.cash.withdraw.insufficient.funds").increment();
     }
 }

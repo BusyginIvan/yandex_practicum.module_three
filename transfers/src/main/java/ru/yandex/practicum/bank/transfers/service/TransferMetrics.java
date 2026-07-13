@@ -11,13 +11,7 @@ public class TransferMetrics {
         this.meterRegistry = meterRegistry;
     }
 
-    public void incrementInsufficientFunds(String senderLogin, String recipientLogin) {
-        meterRegistry.counter(
-            "bank.transfer.insufficient.funds",
-            "senderLogin",
-            senderLogin,
-            "recipientLogin",
-            recipientLogin
-        ).increment();
+    public void incrementInsufficientFunds() {
+        meterRegistry.counter("bank.transfer.insufficient.funds").increment();
     }
 }

@@ -79,10 +79,7 @@ public class TransferService {
                 if (withdrawResult == BalanceOperationResult.INSUFFICIENT_FUNDS) {
                     operation.setStage(TransferOperationStage.REJECTED_INSUFFICIENT_FUNDS);
                     transferOperationRepository.save(operation);
-                    transferMetrics.incrementInsufficientFunds(
-                        operation.getSenderLogin(),
-                        operation.getRecipientLogin()
-                    );
+                    transferMetrics.incrementInsufficientFunds();
                     return TransferOperationResult.INSUFFICIENT_FUNDS;
                 } else {
                     operation.setStage(TransferOperationStage.WITHDRAW_SUCCEEDED);

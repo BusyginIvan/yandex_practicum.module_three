@@ -41,7 +41,7 @@ public class NotificationsService {
                 keyValue("login", login)
             );
         } catch (RuntimeException ex) {
-            notificationMetrics.incrementFailedNotifications(login);
+            notificationMetrics.incrementFailedNotifications();
             throw ex;
         }
     }
@@ -57,7 +57,7 @@ public class NotificationsService {
                 keyValue("login", login)
             );
         } catch (RuntimeException ex) {
-            notificationMetrics.incrementFailedNotifications(login);
+            notificationMetrics.incrementFailedNotifications();
             throw ex;
         }
     }
@@ -80,7 +80,7 @@ public class NotificationsService {
                 keyValue("login", senderLogin)
             );
         } catch (RuntimeException ex) {
-            notificationMetrics.incrementFailedNotifications(senderLogin);
+            notificationMetrics.incrementFailedNotifications();
             throw ex;
         }
     }

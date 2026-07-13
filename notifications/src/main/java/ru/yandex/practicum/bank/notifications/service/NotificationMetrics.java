@@ -11,11 +11,7 @@ public class NotificationMetrics {
         this.meterRegistry = meterRegistry;
     }
 
-    public void incrementFailedNotifications(String login) {
-        meterRegistry.counter(
-            "bank.notification.failed.attempts",
-            "login",
-            login
-        ).increment();
+    public void incrementFailedNotifications() {
+        meterRegistry.counter("bank.notification.failed.attempts").increment();
     }
 }
