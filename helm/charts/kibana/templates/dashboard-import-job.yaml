@@ -1,0 +1,38 @@
+{{- if .Values.dashboardImport.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kibana-dashboard-import
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  template:
+    metadata:
+      labels:
+        app: kibana-dashboard-import
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: importer
+          image: "{{ .Values.dashboardImport.image.repository }}:{{ .Values.dashboardImport.image.tag }}"
+          imagePullPolicy: {{ .Values.dashboardImport.image.pullPolicy }}
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              until curl -fsS "http://kibana:{{ .Values.service.port }}/api/status" > /dev/null; do
+                sleep 3
+              done
+
+              curl -fsS -X POST "http://kibana:{{ .Values.service.port }}/api/saved_objects/_import?overwrite=true" \
+                -H "kbn-xsrf: true" \
+                --form file=@/dashboard/dashboard.ndjson
+          volumeMounts:
+            - name: dashboard
+              mountPath: /dashboard
+      volumes:
+        - name: dashboard
+          configMap:
+            name: kibana-dashboard
+{{- end }}

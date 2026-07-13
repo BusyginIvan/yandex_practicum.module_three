@@ -15,7 +15,7 @@ public class NotificationsKafkaListener {
         this.notificationsService = notificationsService;
     }
 
-    @KafkaListener(topics = "${kafka.topics.notifications.cash}")
+    @KafkaListener(id = "cashNotificationsListener", topics = "${kafka.topics.notifications.cash}")
     public void onCashNotification(CashNotificationKafkaEvent event) {
         notificationsService.sendCashOperationNotification(
             event.operationId(),
@@ -25,7 +25,7 @@ public class NotificationsKafkaListener {
         );
     }
 
-    @KafkaListener(topics = "${kafka.topics.notifications.profile}")
+    @KafkaListener(id = "profileNotificationsListener", topics = "${kafka.topics.notifications.profile}")
     public void onProfileNotification(ProfileNotificationKafkaEvent event) {
         notificationsService.sendProfileUpdateNotification(
             event.operationId(),
@@ -33,7 +33,7 @@ public class NotificationsKafkaListener {
         );
     }
 
-    @KafkaListener(topics = "${kafka.topics.notifications.transfer}")
+    @KafkaListener(id = "transferNotificationsListener", topics = "${kafka.topics.notifications.transfer}")
     public void onTransferNotification(TransferNotificationKafkaEvent event) {
         notificationsService.sendTransferNotification(
             event.operationId(),

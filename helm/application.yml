@@ -1,4 +1,24 @@
-management.endpoints.web.exposure.include: health
+management:
+  endpoints.web.exposure.include: health,prometheus
+  prometheus.metrics.export.enabled: true
+  metrics.distribution.percentiles-histogram.http.server.requests: true
+  metrics.distribution.percentiles-histogram.http.client.requests: true
+  tracing:
+    sampling.probability: 1.0
+    propagation.type: b3
+  zipkin.tracing.endpoint: http://zipkin:{{ .Values.zipkin.port }}/api/v2/spans
+
+logging:
+  config: /config/common/logback-spring.xml
+  logstash.destination: logstash:{{ .Values.logstash.port }}
+  level:
+    root: WARN
+    ru.yandex.practicum.bank: INFO
+
+spring:
+  kafka:
+    listener.observation-enabled: true
+    template.observation-enabled: true
 
 keycloak:
   issuer-uri: {{ printf "http://%s:%v/realms/%s" .Values.global.externalHost .Values.global.nodePorts.keycloak .Values.global.keycloak.realm }}

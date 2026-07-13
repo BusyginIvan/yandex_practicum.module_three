@@ -1,0 +1,14 @@
+replicaCount: 1
+
+image:
+  repository: openzipkin/zipkin
+  tag: 3.5.1
+  pullPolicy: IfNotPresent
+
+port: 9411
+
+storage:
+  type: mem
+
+probes:
+  path: /health

@@ -1,7 +1,10 @@
 package ru.yandex.practicum.bank.transfers.service;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import ru.yandex.practicum.bank.domain.BalanceOperationType;
 import ru.yandex.practicum.bank.transfers.domain.BalanceOperationResult;
 import ru.yandex.practicum.bank.transfers.domain.TransferOperationResult;
@@ -22,6 +25,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(OutputCaptureExtension.class)
 class TransferServiceTest extends AbstractBusinessLayerTest {
     @Autowired
     private TransferService transferService;
@@ -78,6 +82,7 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
 
     @Test
     void processOperationReturnsInsufficientFundsWhenWithdrawFails() {
+        double countBefore = counterValue("bank.transfer.insufficient.funds");
         TransferOperationEntity operation = new TransferOperationEntity(
             "operation-1",
             "alice",
@@ -96,6 +101,9 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
         assertThat(operation.getStage()).isEqualTo(TransferOperationStage.REJECTED_INSUFFICIENT_FUNDS);
         verify(transferOperationRepository).save(operation);
         verify(accountsClient, never()).performBalanceOperation("deposit-1", "poor-bob", 100, BalanceOperationType.DEPOSIT);
+        assertThat(meterRegistry.get("bank.transfer.insufficient.funds")
+            .counter()
+            .count()).isEqualTo(countBefore + 1.0);
     }
 
     @Test
@@ -160,7 +168,7 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
     }
 
     @Test
-    void processOperationMarksNotificationPendingAfterSuccessfulDeposit() {
+    void processOperationMarksNotificationPendingAfterSuccessfulDeposit(CapturedOutput output) {
         TransferOperationEntity operation = new TransferOperationEntity(
             "operation-1",
             "alice",
@@ -178,6 +186,7 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
         assertThat(result).isEqualTo(TransferOperationResult.SUCCESS);
         assertThat(operation.getStage()).isEqualTo(TransferOperationStage.NOTIFICATION_PENDING);
         verify(transferOperationRepository).save(operation);
+        assertThat(output).contains("Transfer succeeded");
     }
 
     @Test
@@ -268,5 +277,10 @@ class TransferServiceTest extends AbstractBusinessLayerTest {
             operation.getDepositOperationId(),
             operation.getStage()
         );
+    }
+
+    private double counterValue(String name) {
+        var counter = meterRegistry.find(name).counter();
+        return counter == null ? 0.0 : counter.count();
     }
 }
