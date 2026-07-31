@@ -1,144 +1,146 @@
 # Banking Platform
 
-Микросервисное приложение "Банк" на Spring Boot.
+A Spring Boot-based microservices banking application.
 
-Проект разворачивается в Kubernetes через Helm.  
-Конфигурация приложений хранится в Helm chart'ах и попадает в контейнеры через `ConfigMap` и `Secret`.
+The project is deployed to Kubernetes using Helm.
+Application configuration is stored in Helm charts and injected into containers through `ConfigMap` and `Secret` resources.
 
-## Состав системы
+## System Components
 
-- `bank-ui` — пользовательский веб-интерфейс
-- `gateway` — единая точка входа во внутренние API
-- `accounts` — профиль и баланс
-- `cash` — пополнение и снятие денег
-- `transfers` — переводы
-- `notifications` — логирование уведомлений об операциях
-- `keycloak` — авторизация и аутентификация
-- `postgres` — общая база данных
-- `kafka` — брокер сообщений
-- `zipkin` — просмотр распределённых трейсов
-- `prometheus` — сбор метрик
-- `grafana` — дашборды метрик и алерты
-- `elasticsearch` — хранилище логов
-- `logstash` — приём и доставка логов в Elasticsearch
-- `kibana` — просмотр логов
+* `bank-ui` — user-facing web interface
+* `gateway` — single entry point for internal APIs
+* `accounts` — user profile and account balance
+* `cash` — cash deposits and withdrawals
+* `transfers` — money transfers
+* `notifications` — operation notification logging
+* `keycloak` — authentication and authorization
+* `postgres` — shared database
+* `kafka` — message broker
+* `zipkin` — distributed trace visualization
+* `prometheus` — metrics collection
+* `grafana` — metrics dashboards and alerts
+* `elasticsearch` — log storage
+* `logstash` — log ingestion and delivery to Elasticsearch
+* `kibana` — log visualization
 
-## Технологии
+## Technologies
 
-- Java 21
-- Maven Wrapper
-- Spring Boot 3
-- Spring Cloud Gateway
-- Spring Security + OAuth 2.0 / OIDC
-- Keycloak
-- Spring MVC / Thymeleaf
-- Spring Data JPA / Hibernate
-- Spring Kafka
-- Micrometer / Spring Boot Actuator
-- Zipkin
-- Prometheus
-- Grafana
-- Elasticsearch / Logstash / Kibana
-- PostgreSQL
-- Helm
-- Kubernetes
-- Docker Desktop
-- Testcontainers
-- Spring Cloud Contract
-- JUnit 5 / MockMvc / Mockito
+* Java 21
+* Maven Wrapper
+* Spring Boot 3
+* Spring Cloud Gateway
+* Spring Security + OAuth 2.0 / OIDC
+* Keycloak
+* Spring MVC / Thymeleaf
+* Spring Data JPA / Hibernate
+* Spring Kafka
+* Micrometer / Spring Boot Actuator
+* Zipkin
+* Prometheus
+* Grafana
+* Elasticsearch / Logstash / Kibana
+* PostgreSQL
+* Helm
+* Kubernetes
+* Docker Desktop
+* Testcontainers
+* Spring Cloud Contract
+* JUnit 5 / MockMvc / Mockito
 
-## Архитектура
+## Architecture
 
 ### Kubernetes
 
-- один namespace: `banking-platform`
-- один umbrella chart: `helm/`
-- дочерние chart'ы:
-  - `postgres`
-  - `keycloak`
-  - `kafka`
-  - `zipkin`
-  - `elasticsearch`
-  - `logstash`
-  - `kibana`
-  - `prometheus`
-  - `grafana`
-  - `apps` для `bank-ui`, `gateway`, `accounts`, `cash`, `transfers`, `notifications`
-- `postgres` разворачивается как `StatefulSet`
-- снаружи через `NodePort` доступны:
-  - `bank-ui`
-  - `keycloak`
-  - `zipkin`
-  - `kibana`
-  - `grafana`
+* one namespace: `banking-platform`
+* one umbrella chart: `helm/`
+* child charts:
 
-### Конфигурация
+  * `postgres`
+  * `keycloak`
+  * `kafka`
+  * `zipkin`
+  * `elasticsearch`
+  * `logstash`
+  * `kibana`
+  * `prometheus`
+  * `grafana`
+  * `apps` for `bank-ui`, `gateway`, `accounts`, `cash`, `transfers`, and `notifications`
+* `postgres` is deployed as a `StatefulSet`
+* the following services are exposed externally through `NodePort`:
 
-- общий конфиг для Spring-приложений: [helm/application.yml](helm/application.yml)
-- общий лог-конфиг приложений: [helm/logback-spring.xml](helm/logback-spring.xml)
-- конфиги приложений: `helm/charts/apps/configs/*.yml`
-- общий `ConfigMap` создаётся в зонтичном чарте
-- service-specific `ConfigMap`-ы для приложений создаются в чарте `apps`
-- секреты задаются в `helm/values.secrets.yaml`
+  * `bank-ui`
+  * `keycloak`
+  * `zipkin`
+  * `kibana`
+  * `grafana`
 
-### База данных
+### Configuration
 
-Используется одна PostgreSQL-база `bank`, разделённая по схемам:
+* shared configuration for Spring applications: [helm/application.yml](helm/application.yml)
+* shared application logging configuration: [helm/logback-spring.xml](helm/logback-spring.xml)
+* application-specific configuration files: `helm/charts/apps/configs/*.yml`
+* the shared `ConfigMap` is created in the umbrella chart
+* service-specific `ConfigMap` resources are created in the `apps` chart
+* secrets are defined in `helm/values.secrets.yaml`
 
-- `accounts`
-- `cash`
-- `transfers`
-- `notifications`
+### Database
 
-### Уведомления
+The project uses a single PostgreSQL database named `bank`, divided into schemas:
 
-- `accounts`, `cash` и `transfers` публикуют события в Kafka
-- `notifications` читает события из Kafka через `@KafkaListener`
-- для уведомлений используются три топика:
-  - `notifications.cash`
-  - `notifications.profile`
-  - `notifications.transfer`
-- `notifications` сохраняет `operationId` в таблицу `processed_notifications` и в случае повторной доставки одного и того же события не логирует его снова
+* `accounts`
+* `cash`
+* `transfers`
+* `notifications`
+
+### Notifications
+
+* `accounts`, `cash`, and `transfers` publish events to Kafka
+* three topics are used for notifications:
+
+  * `notifications.cash`
+  * `notifications.profile`
+  * `notifications.transfer`
+* `notifications` consumes events from Kafka using `@KafkaListener` and logs them instead of sending real notifications
 
 ### Kafka
 
-- в локальном окружении Kafka разворачивается как single-node broker
-- топики `notifications.cash`, `notifications.profile` и `notifications.transfer` создаются при деплое автоматически
-- если меняется конфигурация Kafka, связанная с хранилищем или внутренними topic'ами broker'а, для локального стенда может потребоваться полное пересоздание namespace и PVC через `task clean`
+* in the local environment, Kafka is deployed as a single-node broker
+* the `notifications.cash`, `notifications.profile`, and `notifications.transfer` topics are created automatically during deployment
+* if Kafka configuration related to storage or internal broker topics changes, the local environment may require a complete recreation of the namespace and PVCs using `task clean`
 
 ### Observability
 
-- HTTP-трейсы, JDBC-трейсы и Kafka-трейсы отправляются в `Zipkin`
-- все приложения публикуют метрики в `Prometheus` через `/actuator/prometheus`
-- в `Grafana` автоматически провижатся datasource, дашборды и alert rules
-- приложения пишут структурированные JSON-логи в `Logstash`
-- `Logstash` отправляет логи в `Elasticsearch`
-- логи просматриваются в `Kibana`
+* HTTP, JDBC, and Kafka traces are sent to `Zipkin`
+* all applications expose metrics to `Prometheus` through `/actuator/prometheus`
+* Grafana datasources, dashboards, and alert rules are provisioned automatically
+* applications send structured JSON logs to `Logstash`
+* `Logstash` forwards logs to `Elasticsearch`
+* logs can be viewed in `Kibana`
 
-## Требования
+## Requirements
 
-- Docker Desktop
-- включённый Kubernetes в Docker Desktop
-- `helm`
-- `task` (опционально)
+* Docker Desktop
+* Kubernetes enabled in Docker Desktop
+* `helm`
+* `task` (optional)
 
-Используйте Docker Desktop Kubernetes с provisioner = kubeadm. С kind NodePort-доступ через localhost:30080 и localhost:30081 может не работать.
+Use Docker Desktop Kubernetes with `provisioner = kubeadm`. With `kind`, NodePort access through `localhost:30080` and `localhost:30081` may not work.
 
-## Установка инструментов
+## Tool Installation
 
 ### Docker Desktop
 
-Установить Docker Desktop:  
-<https://www.docker.com/products/docker-desktop/>
+Install Docker Desktop:
+https://www.docker.com/products/docker-desktop/
 
-В настройках Docker Desktop:
+In Docker Desktop settings:
 
-1. открыть `Settings -> Kubernetes`
-2. включить `Enable Kubernetes`
-3. выбрать **`kubeadm`**
-4. дождаться, пока кластер поднимется
+1. open `Settings -> Kubernetes`
+2. enable `Enable Kubernetes`
+3. select **`kubeadm`**
+4. wait for the cluster to start
 
-Проверка:
+Verify the installation:
 
 ```bash
 kubectl get nodes
@@ -146,7 +148,7 @@ kubectl get nodes
 
 ### Helm
 
-Если `helm` не установлен, поставить его любым удобным способом.
+If `helm` is not installed, install it using any suitable method.
 
 **Windows:**
 
@@ -166,10 +168,10 @@ brew install helm
 sudo snap install helm --classic
 ```
 
-Если ни один из этих вариантов не подходит, можно поставить `helm` по официальной инструкции:  
-<https://helm.sh/docs/intro/install/>
+If none of these options is suitable, install `helm` using the official instructions:
+https://helm.sh/docs/intro/install/
 
-Проверка:
+Verify the installation:
 
 ```bash
 helm version
@@ -177,7 +179,7 @@ helm version
 
 ### Task
 
-`Task` нужен для команд из `Taskfile.yml`.
+`Task` is required to run commands from `Taskfile.yml`.
 
 **Windows:**
 
@@ -197,218 +199,185 @@ brew install go-task/tap/go-task
 sudo snap install task --classic
 ```
 
-Если ни один из этих вариантов не подходит, можно поставить `Task` по официальной инструкции:  
-<https://taskfile.dev/docs/installation>
+If none of these options is suitable, install `Task` using the official instructions:
+https://taskfile.dev/docs/installation
 
-Проверка:
+Verify the installation:
 
 ```bash
 task --version
 ```
 
-## Подготовка секретов
+## Secret Configuration
 
-Нужно создать локальный файл:
+Create the following local file:
 
 ```text
 helm/values.secrets.yaml
 ```
 
-Для этого можно скопировать и переименовать шаблон [helm/values.secrets.example.yaml](helm/values.secrets.example.yaml).
+You can create it by copying and renaming the [helm/values.secrets.example.yaml](helm/values.secrets.example.yaml) template.
 
-По умолчанию в шаблоне уже есть рабочая структура и локальные значения для примера.
+The template already contains a valid structure and example values for local development.
 
-## Первый запуск
+## First Run
 
-Перед первым запуском нужно поменять в [helm/application.yml](helm/application.yml) значение:
+Before the first run, change the following value in [helm/application.yml](helm/application.yml):
 
-- `postgres.sql.init.mode: never` -> `postgres.sql.init.mode: always`
+* `postgres.sql.init.mode: never` -> `postgres.sql.init.mode: always`
 
-Это нужно, чтобы приложения выполнили инициализацию схем и данных в PostgreSQL.
+This allows the applications to initialize the PostgreSQL schemas and data.
 
-## Основной запуск
+## Running the Project
 
-Полный цикл:
+Run the complete build and deployment cycle:
 
 ```bash
 task up
 ```
 
-Эта команда:
+This command:
 
-1. собирает все jar-файлы
-2. собирает Docker-образы
-3. обновляет Helm release `banking-platform`
+1. builds all JAR files
+2. builds the Docker images
+3. updates the `banking-platform` Helm release
 
-После запуска сервисы доступны по адресам:
+After startup, the services are available at:
 
-- `http://localhost:30080` — `bank-ui`
-- `http://localhost:30081` — `keycloak`
-- `http://localhost:30082` — `zipkin`
-- `http://localhost:30083` — `kibana`
-- `http://localhost:30084` — `grafana`
+* `http://localhost:30080` — `bank-ui`
+* `http://localhost:30081` — `keycloak`
+* `http://localhost:30082` — `zipkin`
+* `http://localhost:30083` — `kibana`
+* `http://localhost:30084` — `grafana`
 
-## Monitoring и Logging
+## Monitoring and Logging
 
 ### Zipkin
 
-- принимает трейсы от всех Spring-приложений
-- используется B3 propagation
-- трассируются:
-  - входящие HTTP-запросы
-  - исходящие HTTP-запросы
-  - JDBC-запросы
-  - Kafka producer/listener операции
+* receives traces from all Spring applications
+* uses B3 propagation
+* traces:
 
-### Prometheus и Grafana
+  * incoming HTTP requests
+  * outgoing HTTP requests
+  * JDBC queries
+  * Kafka producer and listener operations
 
-- `Prometheus` скрейпит `/actuator/prometheus` у всех приложений
-- собираются:
-  - HTTP-метрики (`RPS`, `4xx`, `5xx`, latency)
-  - стандартные JVM и Spring Boot метрики
-  - кастомные бизнес-метрики
-- в `Grafana` автоматически загружаются дашборды из:
-  - `helm/charts/grafana/dashboards`
-- в `Grafana` автоматически провижатся alert rules
+### Prometheus and Grafana
+
+* `Prometheus` scrapes `/actuator/prometheus` from all applications
+* collected metrics include:
+
+  * HTTP metrics (`RPS`, `4xx`, `5xx`, latency)
+  * standard JVM and Spring Boot metrics
+  * custom business metrics
+* Grafana dashboards are loaded automatically from:
+
+  * `helm/charts/grafana/dashboards`
+* Grafana alert rules are provisioned automatically
 
 ### ELK
 
-- приложения отправляют JSON-логи напрямую в `Logstash`
-- `stdout` контейнеров оставлен только для `WARN` / `ERROR`
-- `Kibana` используется для просмотра логов из `Elasticsearch`
+* applications send JSON logs directly to `Logstash`
+* container `stdout` output is limited to `WARN` and `ERROR`
+* `Kibana` is used to view logs stored in `Elasticsearch`
 
-## Основные команды
+## Main Commands
 
-Собрать всё:
+Build everything:
 
 ```bash
 task build
 ```
 
-Задеплоить Helm release:
+Deploy the Helm release:
 
 ```bash
 task deploy
 ```
 
-Удалить Helm release:
+Remove the Helm release:
 
 ```bash
 task uninstall
 ```
 
-Полностью удалить namespace `banking-platform` вместе со всеми ресурсами и данными:
+Delete the entire `banking-platform` namespace together with all resources and data:
 
 ```bash
 task clean
 ```
 
-Перезапустить все `Deployment` и `StatefulSet` в namespace:
+Restart all `Deployment` and `StatefulSet` resources in the namespace:
 
 ```bash
 task restart
 ```
 
-Пересобрать и задеплоить всё:
+Rebuild and redeploy everything:
 
 ```bash
 task up
 ```
 
-## Тесты
+## Tests
 
-### Java-тесты
+### Java Tests
 
 ```bash
 task test:java
 ```
 
-В проекте есть:
+The project includes:
 
-- unit tests
-- e2e / integration tests
-- contract tests
+* unit tests
+* end-to-end and integration tests
+* contract tests
 
-Для backend e2e-тестов используется Testcontainers, поэтому Docker должен быть доступен.
+Backend end-to-end tests use Testcontainers, so Docker must be available.
 
-### Helm smoke tests
+### Helm Smoke Tests
 
-После deploy можно прогнать chart-level smoke tests:
+After deployment, you can run chart-level smoke tests:
 
 ```bash
 task test:helm
 ```
 
-Эти тесты проверяют:
+These tests verify:
 
-- доступность `actuator/health` у Spring-сервисов
-- доступность OIDC metadata у `keycloak`
-- готовность `postgres` через `pg_isready`
+* `actuator/health` availability for Spring services
+* OIDC metadata availability for `keycloak`
+* `postgres` readiness using `pg_isready`
 
-### Все тесты
+### All Tests
 
 ```bash
 task test
 ```
 
-## Полезные команды Kubernetes
+## Useful Kubernetes Commands
 
-Посмотреть pod'ы:
+List pods:
 
 ```bash
 kubectl get pods -n banking-platform
 ```
 
-Посмотреть сервисы:
+List services:
 
 ```bash
 kubectl get svc -n banking-platform
 ```
 
-Посмотреть логи pod'а:
+View pod logs:
 
 ```bash
 kubectl logs -n banking-platform <pod-name>
 ```
 
-Логи deployment:
+View deployment logs:
 
 ```bash
 kubectl logs -n banking-platform deploy/bank-ui
-```
-
-## Запасной вариант без Task
-
-Если не хочется использовать `Taskfile`, базовые команды такие:
-
-Сборка:
-
-```bash
-./mvnw clean package -DskipTests
-docker build -t accounts:latest -f accounts/Dockerfile .
-docker build -t bank-ui:latest -f bank-ui/Dockerfile .
-docker build -t cash:latest -f cash/Dockerfile .
-docker build -t gateway:latest -f gateway/Dockerfile .
-docker build -t notifications:latest -f notifications/Dockerfile .
-docker build -t transfers:latest -f transfers/Dockerfile .
-docker build -t bank-keycloak:latest -f keycloak/Dockerfile .
-```
-
-Deploy:
-
-```bash
-helm dependency update helm
-helm upgrade --install banking-platform helm --namespace banking-platform --create-namespace -f helm/values.yaml -f helm/values.secrets.yaml
-```
-
-Удалить только Helm release:
-
-```bash
-helm uninstall banking-platform -n banking-platform
-```
-
-Полностью удалить namespace со всеми ресурсами и данными:
-
-```bash
-kubectl delete namespace banking-platform
 ```
